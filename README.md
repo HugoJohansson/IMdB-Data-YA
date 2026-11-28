@@ -2,7 +2,7 @@
 
 En datadriven scroll-berättelse om unga vuxna-filmatiseringarnas uppgång och fall: hur Harry Potter behöll sin publik medan Hunger Games, Divergent och Maze Runner tappade 46–72 % av sina IMDb-röster, och vad som hände i världen runt dem.
 
-**Live:** https://hugojohansson.github.io/Imdb-data-YA/
+**Live:** https://hugojohansson.github.io/IMdB-Data-YA/
 
 ![Skärmdump](docs/screenshot.png)
 
