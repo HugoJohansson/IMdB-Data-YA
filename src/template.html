@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varför YA-vågen dog</title>
+<meta name="description" content="En datadriven genomgång av unga vuxna-filmatiseringarnas uppgång och fall, med Hunger Games och dess samtid under luppen.">
+<style>
+:root{
+  color-scheme: light;
+  --paper:#ffffff;
+  --ink:#191919;
+  --ink2:#5c5c5c;
+  --ink3:#8a8a8a;
+  --grid:#e7e7e7;
+  --axis:#c2c2c2;
+  --hp:#4d4d4d;     /* Harry Potter: kontrollgrupp, neutral */
+  --hg:#f47230;     /* Hunger Games */
+  --dv:#257de0;     /* Divergent */
+  --tw:#00b894;     /* Twilight */
+  --mr:#ee7fac;     /* Maze Runner */
+  --oth:#c2c2c2;    /* övriga YA-filmer */
+  --serif: "Source Serif 4","Charter","Bitstream Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"DejaVu Serif",serif;
+  --sans: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:19px;line-height:1.62;font-kerning:normal;text-rendering:optimizeLegibility}
+a{color:var(--ink);text-decoration-color:var(--hg);text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{background:#fff1ea}
+:focus-visible{outline:3px solid var(--dv);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.measure{max-width:38em}
+p{margin:0 0 1em}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.08;letter-spacing:-.015em;margin:0}
+h1{font-size:clamp(3rem,9.5vw,7.4rem);letter-spacing:-.035em;line-height:.94;max-width:13ch}
+h2{font-size:clamp(1.9rem,4.2vw,3rem);max-width:22ch;margin:0 0 .5em}
+h3{font-size:1.2rem;letter-spacing:-.005em;margin:1.6em 0 .4em}
+.lede{font-size:clamp(1.3rem,2.4vw,1.75rem);line-height:1.35;max-width:30em;margin:1.2em 0 .8em}
+.deck{font-family:var(--sans);font-size:.92rem;line-height:1.5;color:var(--ink2);max-width:40em}
+section{padding:6.5rem 0 0}
+header.top{padding:4.5rem 0 1rem}
+.num{font-feature-settings:"tnum" 1,"lnum" 1}
+small,.note{font-family:var(--sans);font-size:.8rem;line-height:1.45;color:var(--ink2)}
+.src{font-family:var(--sans);font-size:.76rem;line-height:1.45;color:var(--ink2);margin:.6rem 0 0;max-width:62em}
+.src a{color:var(--ink2);text-decoration-color:var(--axis);text-decoration-thickness:1px}
+figure{margin:2rem 0 0}
+figcaption.ct{font-family:var(--sans);font-size:1rem;font-weight:650;line-height:1.3;color:var(--ink)}
+figcaption.cs{font-family:var(--sans);font-size:.86rem;color:var(--ink2);margin:.15rem 0 .8rem}
+svg{display:block;max-width:100%;overflow:visible}
+svg text{font-family:var(--sans);fill:var(--ink);font-size:12px}
+svg .t2{fill:var(--ink2)}
+svg .halo{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.legend{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;font-family:var(--sans);font-size:.82rem;color:var(--ink);margin:0 0 .6rem}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.legend i{width:.8rem;height:.8rem;border-radius:2px;display:inline-block}
+details{font-family:var(--sans);font-size:.85rem;margin:.9rem 0 0}
+details summary{cursor:pointer;color:var(--ink2);padding:.2rem 0}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:.82rem;margin:.6rem 0}
+th,td{padding:.35rem .55rem;border-bottom:1px solid var(--grid);text-align:right;vertical-align:middle}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--ink2);border-bottom-color:var(--axis)}
+.tscroll{overflow-x:auto}
+#tip{position:fixed;z-index:50;pointer-events:none;background:#fff;border:1px solid var(--axis);box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:3px;padding:.5rem .65rem;font-family:var(--sans);font-size:.78rem;line-height:1.4;max-width:270px;opacity:0;transition:opacity .08s}
+#tip b{font-weight:650}
+#tip .k{color:var(--ink2)}
+#tip i{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem}
+/* scrolly: chart + stacking cards stay fixed, invisible steps drive it */
+.scrolly{margin-top:2.2rem;position:relative}
+.stage{position:sticky;top:14px;z-index:2;background:var(--paper);display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:2.6rem;align-items:start;padding-bottom:.5rem}
+.stack{display:flex;flex-direction:column;gap:.7rem;padding-top:2.4rem}
+.card{border-left:3px solid var(--axis);padding:.15rem 0 .15rem .9rem;font-size:.95rem;line-height:1.5;color:var(--ink2);animation:cardin .45s ease both}
+.card p{margin:0 0 .5em}.card p:last-child{margin:0}
+.card:not(.on) p+p{display:none}
+.card:not(.on) p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.on{border-left-color:var(--ink);color:var(--ink);font-size:1.02rem}
+@keyframes cardin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.steps{position:relative;z-index:1}
+.steps .step{min-height:58vh}
+.steps .step:last-child{min-height:45vh}
+.steps .step>div{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.card{animation:none}#tip{transition:none}}
+@media (max-width:860px){
+  body{font-size:18px}
+  .wrap{padding:0 18px}
+  section{padding-top:4.5rem}
+  .stage{top:0;grid-template-columns:minmax(0,1fr);gap:.4rem;padding:.5rem 0 .6rem;border-bottom:1px solid var(--grid)}
+  .stack{padding-top:0;min-height:7.5em}
+  .card:not(.on){display:none}
+  .card.on{font-size:.95rem}
+  .steps .step{min-height:70vh}
+}
+/* hg grid */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.4rem 1rem}
+.hgrid .cell h4{font-family:var(--sans);font-size:.82rem;font-weight:650;margin:0 0 .1rem;line-height:1.25}
+.hgrid .cell p{font-family:var(--sans);font-size:.78rem;color:var(--ink2);margin:.2rem 0 0;line-height:1.35}
+.sm{display:grid;grid-template-columns:minmax(78px,.7fr) repeat(3,minmax(0,1fr));gap:.2rem .6rem;align-items:start;font-family:var(--sans)}
+.sm .colh{font-size:.76rem;font-weight:650;color:var(--ink2);padding-bottom:.2rem;border-bottom:1px solid var(--axis)}
+.sm .rowh{font-size:.84rem;font-weight:650;line-height:1.25;padding-top:.2rem}
+.sm .rowh i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.35rem}
+.sm .rowh small{display:block;font-weight:400}
+.sm .cell{border-bottom:1px solid var(--grid);padding-bottom:.5rem}
+.sm .none{font-size:.74rem;color:var(--ink3);padding:1.2rem 0}
+@media (max-width:560px){.sm{grid-template-columns:repeat(3,minmax(0,1fr))}.sm .colh{display:none}.sm .rowh{grid-column:1/-1;padding-top:.8rem}}
+.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.hint{font-family:var(--sans);font-size:.74rem;color:var(--ink3);display:none;margin:.2rem 0}
+@media (max-width:860px){.hint{display:block}}
+.detail{font-family:var(--sans);font-size:.88rem;line-height:1.5;border-top:2px solid var(--ink);padding:.7rem 0 .2rem;min-height:5.6em;max-width:48em}
+.detail b{font-weight:650}
+.hyp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.6rem 2rem;margin-top:1.6rem}
+.hyp div{border-top:1px solid var(--ink);padding-top:.5rem}
+.hyp h3{margin:.1em 0 .3em;font-size:1.05rem}
+.hyp p{font-size:.9rem;line-height:1.5;margin:0 0 .5em}
+.hyp .lab{font-family:var(--sans);font-size:.74rem;color:var(--ink2)}
+.sources{font-family:var(--sans);font-size:.82rem;line-height:1.5;columns:2 24em;column-gap:2.4rem;padding-left:1.1rem}
+.sources li{margin:0 0 .45rem;break-inside:avoid}
+.sources a{word-break:break-word}
+footer{padding:5rem 0 4rem}
+.pull{font-size:clamp(1.25rem,2.2vw,1.6rem);line-height:1.35;border-left:4px solid var(--hg);padding:.1rem 0 .1rem 1rem;max-width:30em;margin:1.8rem 0}
+</style>
+</head>
+<body>
+<div id="tip" role="tooltip"></div>
+
+<header class="top wrap">
+  <h1>Varför <span style="white-space:nowrap">YA-vågen</span> dog</h1>
+  <p class="lede">Mätt i IMDb-röster behöll Harry Potter sin publik genom åtta filmer. Vid tredje filmen hade Hunger Games kvar 50 procent av ettans röster, Maze Runner 34 och Divergent 28.</p>
+  <p class="deck">En datadriven genomgång av unga vuxna-filmatiseringarnas uppgång och fall, med Hunger Games och dess samtid under luppen. Underlaget är en ögonblicksbild av IMDb från 12 januari 2026 (7&nbsp;072 filmer med fler än 25&nbsp;000 röster) och de källor som anges under varje diagram.</p>
+
+  <div class="scrolly" id="scrolly">
+    <div class="stage">
+      <figure style="margin:0">
+        <figcaption class="ct">Röster per del, första filmen = 100</figcaption>
+        <figcaption class="cs">Antal IMDb-betyg per film, indexerat mot seriens första film.</figcaption>
+        <div id="c1"></div>
+      </figure>
+      <div class="stack" id="stack" aria-hidden="true"></div>
+    </div>
+    <div class="steps" id="steps">
+      <div class="step" data-s="0"><div>
+        <p><b>Kontrollgruppen.</b> Harry Potter, 2001–2011. Delarna två till sju ligger mellan 69 och 81 på indexet. Den sista filmen, <i>Dödsrelikerna del 2</i>, har fler röster än ettan: 1&nbsp;031 tusen mot 937 tusen, index 110.</p>
+        <p>Det är så en serie ser ut när publiken följer med hela vägen.</p>
+      </div></div>
+      <div class="step" data-s="1"><div>
+        <p><b>Hunger Games.</b> Första filmen (2012) har 1&nbsp;069 tusen röster, fler än någon av Harry Potter-filmerna. <i>Catching Fire</i> får 72 procent av dem, <i>Mockingjay del 1</i> 50 och <i>del 2</i> 38.</p>
+        <p>Betyget följer efter, men med en fördröjning: 7,2 på ettan, 7,5 på tvåan och sedan 6,6 på de två sista.</p>
+      </div></div>
+      <div class="step" data-s="2"><div>
+        <p><b>Twilight.</b> Brantaste fallet kommer tidigt: <i>New Moon</i> har 61 procent av ettans röster. Därefter planar kurvan ut kring 52–54. Biointäkterna berättar en annan historia, se längre ner.</p>
+      </div></div>
+      <div class="step" data-s="3"><div>
+        <p><b>Divergent och Maze Runner.</b> Divergent halverar på en film (52) och är nere på 28 på tredje. Maze Runner går 55 och sedan 34. Båda serierna stannar på tre filmer.</p>
+      </div></div>
+      <div class="step" data-s="4"><div>
+        <p><b>Vad kurvan inte säger.</b> Röster är inte biobiljetter. De visar vilka som brydde sig om att betygsätta, och en film från 2001 har haft längre tid på sig att samla röster än en från 2015. Men serierna jämförs med sin egen första film, och delarna ligger bara ett till tre år isär.</p>
+        <p>Resten av sidan lägger mest vikt vid Hunger Games, eftersom det är den enda av serierna som har kommit tillbaka.</p>
+      </div></div>
+    </div>
+  </div>
+  <p class="src">Källa: IMDb, ögonblicksbild 12 jan 2026 (filmer med &gt;25&nbsp;000 röster); egna beräkningar. Harry Potter är en barnbokserie och används som jämförelse. Hunger Games visas t.o.m. del 4; prequelfilmen <i>Ballad of Songbirds &amp; Snakes</i> (2023) behandlas i avsnittet om återkomsten.</p>
+  <details>
+    <summary>Tabellvy: röster, index och betyg per film</summary>
+    <div class="tscroll"><table id="t1"></table></div>
+    <p class="note">Index = röster ÷ röster på seriens första film × 100. Betyget är IMDb:s viktade betyg (ett decimal). Sorterat per serie och del.</p>
+  </details>
+</header>
+
+<main class="wrap">
+
+<section id="vagen">
+  <h2 id="wave-h">Toppen kom 2014. Två år senare var den borta.</h2>
+  <p class="measure" id="wave-p"></p>
+  <figure>
+    <figcaption class="ct">Röster per premiärår, YA-filmatiseringar i IMDb-filen, 2001–2021</figcaption>
+    <figcaption class="cs">Varje ruta är en film; höjd = antal röster. Svep eller håll över en ruta för titel och betyg.</figcaption>
+    <div class="legend" id="leg2"></div>
+    <div id="c2"></div>
+    <p class="src">Källa: IMDb, ögonblicksbild 12 jan 2026; urvalet är mitt (se Metod). Titlar matchade exakt mot filen. Harry Potter räknas med som barn- och ungdomsfilmer men är ursprungligen en barnbokserie.</p>
+  </figure>
+  <p class="measure" style="margin-top:1.6rem">Två saker i diagrammet är värda att stanna vid. Det dystopiska lyftet (Hunger Games, Divergent, Maze Runner, plus Ender's Game och The Giver) ligger i just 2012–2015. Efter 2016 är det i stort sett bara realistisk YA som finns kvar: <i>Love, Simon</i>, <i>The Hate U Give</i> och <i>To All the Boys</i> står för knappt hälften av 2018 års röster. Resten är sista Maze Runner-filmen, <i>Mortal Engines</i> och <i>The Darkest Minds</i>.</p>
+</section>
+
+<section id="kassan">
+  <h2>Rösterna föll brantare än kassan</h2>
+  <p class="measure">Om publiken lämnade borde det synas i kassan. Det gör det, men sämre än röstkurvan antyder. Hunger Games fjärde film drog in 96 procent av ettans världsintäkt, trots 38 på röstindexet. För Twilight blev intäkten större för varje film. Divergent och Maze Runner är de som faller på båda mått.</p>
+  <figure>
+    <figcaption class="ct">Röster, betyg och biointäkt per del</figcaption>
+    <figcaption class="cs">Samma skala i varje kolumn. Tre mått som rör sig tillsammans visar ett samband, inte en orsak.</figcaption>
+    <div class="sm" id="c3"></div>
+    <p class="note" style="margin-top:.5rem">Hunger Games: del 5 = <i>Ballad of Songbirds &amp; Snakes</i> (prequel, 2023), del 6 = <i>Sunrise on the Reaping</i> (2026, ännu inte i IMDb-filen; intäkten är ofullständig). Harry Potter saknar intäktspanel eftersom jag inte har en enhetlig källa för alla åtta.</p>
+    <p class="src">Källor: IMDb (röster, betyg); The Numbers, världsintäkt per film: <a href="https://www.the-numbers.com/movies/franchise/Twilight">Twilight</a>, <a href="https://www.the-numbers.com/movies/franchise/Hunger-Games">Hunger Games</a>, <a href="https://www.the-numbers.com/movie/Divergent">Divergent</a>, <a href="https://www.the-numbers.com/movie/Divergent-Series-Insurgent-The">Insurgent</a>, <a href="https://www.the-numbers.com/movie/Divergent-Series-Allegiant-The">Allegiant</a>, <a href="https://www.the-numbers.com/movie/Maze-Runner-The">Maze Runner</a>, <a href="https://www.the-numbers.com/movie/Maze-Runner-The-Scorch-Trials">Scorch Trials</a>, <a href="https://www.the-numbers.com/movie/Maze-Runner-The-Death-Cure">Death Cure</a>. Intäkter i miljoner US-dollar, löpande priser, ej inflationsjusterade.</p>
+  </figure>
+
+  <h3>Där vågen faktiskt tog slut: nylanseringarna</h3>
+  <p class="measure">Det mest talande är inte sviterna utan startfilmerna. Efter <i>Hunger Games</i> och <i>Maze Runner</i> (8,5 respektive 10,2 gånger budgeten i världsintäkt) kom en rad försök att göra om succén. Av de elva övriga startfilmerna i diagrammet, bortsett från <i>The Fault in Our Stars</i> (budget 12 miljoner), nådde sju högst två gånger budgeten. Det är före marknadsföring och biografernas andel.</p>
+  <figure>
+    <figcaption class="ct">Första filmen i varje försökt YA-serie: världsintäkt och produktionsbudget</figcaption>
+    <figcaption class="cs">Stapel = världsintäkt, streck = produktionsbudget (miljoner US-dollar). Sorterat efter premiärår.</figcaption>
+    <div class="legend" id="leg3b"></div>
+    <div id="c3b"></div>
+    <p class="src">Källa: The Numbers (se källlistan för varje film). Budgetsiffror är The Numbers uppgifter; Box Office Mojo anger för några filmer andra budgetar. Världsintäkt ≠ studions intäkt, och marknadsföringskostnader ingår inte.</p>
+  </figure>
+  <p class="measure" style="margin-top:1.4rem">Samma mönster syns i uppföljarna. <i>Maze Runner: The Scorch Trials</i> tjänade 81,7 miljoner dollar i USA mot 102,4 för ettan, trots en budget som var nästan dubbelt så stor (<a href="https://thewrap.com/divergent-allegiant-dystopian-ya-movies-end-of-days">TheWrap</a>; The Numbers anger 61 mot 34 miljoner). <i>Allegiant</i> tjänade 172,3 miljoner dollar världen över mot 295,1 för <i>Insurgent</i>.</p>
+</section>
+
+<section id="genre">
+  <h2>Genrerna runt vågen</h2>
+  <p class="measure">IMDb:s genreuppgifter kan läggas ovanpå röstfilen. Frågan är om dystopivågen syns i genrefördelningen. Svaret är nej, och det är ett resultat: vågen var för få filmer för att märkas bland drygt 200 filmer per år. Den syns i röster och räckvidd, inte i genreandelar.</p>
+  <figure>
+    <figcaption class="ct">Andel av årets filmer i filen som har genren, 2005–2022</figcaption>
+    <figcaption class="cs">Procent av filmerna med &gt;25&nbsp;000 röster per premiärår. Skuggat fält = 2012–2015, Hunger Games-åren. En film kan ha flera genrer, så andelarna summerar inte till 100.</figcaption>
+    <div class="hgrid" id="c8"></div>
+    <p class="src">Källa: IMDb, röstfilen (12 jan 2026) kopplad till genrer och speltid i IMDb:s publika datamängder (title.basics, <a href="https://developer.imdb.com/non-commercial-datasets/">developer.imdb.com</a>). Tre filmer saknar träff och är exkluderade här.</p>
+  </figure>
+  <p class="measure" style="margin-top:1.4rem" id="gen-p"></p>
+  <figure>
+    <figcaption class="ct">Genrer efter medelbetyg, med röstbredd och polarisering</figcaption>
+    <figcaption class="cs">Punkt = genrens medelvärde av filmernas viktade betyg. Genrer med minst 30 filmer. Samma film räknas i alla sina genrer.</figcaption>
+    <div id="c9"></div>
+    <p class="src">Källa: IMDb, egna beräkningar. Medianröster = median av antal röster för filmerna i genren. Polarisering = genomsnittlig andel röster som är 1 eller 10. Genrer med färre än 30 filmer (bl.a. Film-Noir) är utelämnade.</p>
+  </figure>
+  <p class="measure" style="margin-top:1.4rem">Viktig begränsning: filen innehåller bara filmer med över 25 000 röster. Genreandelarna visar därför vad publiken har röstat på, inte vad som producerats. En genre som görs i många små filmer (skräck, dokumentär) är underrepresenterad, och en som lockar breda publiker (äventyr, science fiction) överrepresenterad.</p>
+</section>
+
+<section id="hg">
+  <h2>Hunger Games under luppen</h2>
+  <p class="measure">IMDb visar hur rösterna fördelar sig över betygen 1 till 10. Det är mer information än snittet, och den visar något som snittet döljer: hur splittrad publiken var.</p>
+  <figure>
+    <figcaption class="ct">Så fördelar sig rösterna, film för film</figcaption>
+    <figcaption class="cs">Stapel = andel av filmens röster per betygssteg. Grå linje = den mediana filmen i hela filen (andel per steg).</figcaption>
+    <div class="hgrid" id="c4"></div>
+    <p class="src">Källa: IMDb, ögonblicksbild 12 jan 2026. Medianlinjen är medianen över alla 7&nbsp;072 filmer av andelen röster per betygssteg.</p>
+  </figure>
+  <h3>Polariseringen sjönk efter Catching Fire</h3>
+  <p class="measure">Jag mäter polarisering som andelen röster som är antingen 1 eller 10. Medianfilmen i filen har 10,5 procent. De två första Hunger Games-filmerna ligger tydligt över (14,0 och 15,3), de tre senare på eller under (9,5, 8,9 och 10,9). Det kan läsas som att första filmerna drog både hängivna fans och skeptiker, medan de senare mest sågs av de som redan valt sida. Det är en tolkning; datan visar bara fördelningen.</p>
+  <figure>
+    <figcaption class="ct">Röster, betyg och polarisering per film</figcaption>
+    <div class="tscroll"><table id="t4"></table></div>
+    <p class="note">Sorterad efter premiär. Polarisering = (röster 1 + röster 10) ÷ alla röster; stapelns streck = medianen för alla filmer i filen (10,5 %). Skillnad = aritmetiskt medel minus IMDb:s viktade betyg. Positivt tecken betyder att det enkla snittet är högre än det publicerade. IMDb publicerar betyget med en decimal, så skillnaden innehåller avrundning på upp till ±0,05.</p>
+    <p class="src">Källa: IMDb, ögonblicksbild 12 jan 2026; egna beräkningar.</p>
+  </figure>
+  <p class="measure" style="margin-top:1.4rem">Skillnaden mellan viktat och aritmetiskt betyg är liten och går åt samma håll för alla fem filmerna. IMDb beskriver inte exakt hur de viktar, så jag drar inga slutsatser av den, utom att det publicerade betyget inte är ett rent medelvärde och att rangordningen mellan filmerna ändå är densamma.</p>
+</section>
+
+<section id="panem">
+  <h2>Världen runt Panem</h2>
+  <p class="measure">Dystopierna kom när unga vuxna hade skäl att vara oroliga. Det är ett samband i tid, inte ett bevisat skäl: forskare och journalister har kopplat det ihop, men ingen kan skilja effekten av krisåren från bokmarknadens egen dynamik. Tidslinjen lägger filmerna, samhällshändelserna och de kulturella signalerna på samma axel. Håll över eller tryck på en punkt för detaljer och källa.</p>
+  <figure>
+    <figcaption class="ct">2008–2026: filmer, samhälle och kulturella signaler</figcaption>
+    <figcaption class="cs">Linjen överst: arbetslöshet bland 15–24-åringar i OECD-området (procent). Serien är avslutad hos FRED/OECD efter 2016.</figcaption>
+    <p class="hint">Diagrammet kan skrollas i sidled.</p>
+    <div class="scrollx"><div id="c5" style="min-width:820px"></div></div>
+    <div class="detail" id="detail" aria-live="polite"><b>Välj en händelse.</b> Texten visas här.</div>
+    <details>
+      <summary>Alla händelser som lista</summary>
+      <div class="tscroll"><table id="t5"></table></div>
+    </details>
+    <p class="src">Källor: se listan under varje händelse och källistan nedan. Arbetslöshetsserien: OECD via FRED, <a href="https://fred.stlouisfed.org/data/LRUN24TTO1A156S">LRUN24TTO1A156S</a> (årsvärden, OECD totalt, 15–24 år).</p>
+  </figure>
+  <h3>Vad forskare och journalister säger</h3>
+  <p class="measure">Flynn och Hardstaff läser <i>Twilight</i> och <i>Hunger Games</i> som två böcker om spekulation och osäkerhet, skrivna mitt i finanskrisen 2008, och citerar ekonomen Noreena Hertz som kallat dagens unga "Generation K" efter Katniss (<a href="https://muse.jhu.edu/article/723505/pdf">Project MUSE</a>). NPR:s reportage 2013 pekade på att <i>Hunger Games</i> och <i>Divergent</i> båda handlar om ekonomisk press och klasskonflikt (<a href="https://www.npr.org/2013/09/30/226472708/whats-terrifying-teens-in-todays-ya-novels-the-economy">NPR</a>). Connors och Shipman beskriver i ALAN Review hur många elever uppfattar dystopiernas dystra ton som en rimlig bild av sina egna framtidsutsikter efter 2008 (<a href="https://scholar.lib.vt.edu/ejournals/ALAN/v45n3/pdf/connors.pdf">ALAN Review</a>). Ingen av dessa texter mäter orsakssamband; de är tolkningar.</p>
+  <p class="pull">Hälsningen i filmen blev en protestsymbol. I Thailand arresterades fem studenter i november 2014 för att ha visat den inför premiärministern.</p>
+  <p class="measure">Trefingerhälsningen, som i boken och filmen är ett tyst tack och farväl, användes av demonstranter i Thailand efter militärkuppen i maj 2014 (<a href="https://www.npr.org/sections/parallels/2014/06/04/318762362/the-thai-protest-thats-straight-from-the-hunger-games">NPR</a>) och dök upp igen i Myanmar i februari 2021 (<a href="https://ca.news.yahoo.com/protesters-myanmar-using-three-finger-105007298.html">Business Insider</a>). En bioserie som blir en politisk symbol är sällsynt, och det är svårt att förklara vågens kraft utan att nämna det.</p>
+</section>
+
+<section id="tratt">
+  <h2>Kvalitet eller popularitet?</h2>
+  <p class="measure">En sak i datan kan lura. Ju fler röster en film har, desto mer lika varandra är betygen, och desto högre ligger de. Det ser ut som att betygen konvergerar mot en sanning. Det är inte vad som händer.</p>
+  <figure>
+    <figcaption class="ct">Betyg mot antal röster (logaritmisk skala), alla 7&nbsp;072 filmer</figcaption>
+    <figcaption class="cs">Grått band = 10:e till 90:e percentilen inom varje röstintervall, linje = median. Hunger Games-filmerna är markerade.</figcaption>
+    <div id="c6"></div>
+    <div class="tscroll"><table id="t6"></table></div>
+    <p class="src">Källa: IMDb, ögonblicksbild 12 jan 2026; egna beräkningar. Betyg = IMDb:s viktade betyg.</p>
+  </figure>
+  <p class="measure" style="margin-top:1.4rem" id="funnel-p"></p>
+</section>
+
+<section id="aterkomst">
+  <h2>Återkomsten: är vågen tillbaka?</h2>
+  <p class="measure" id="back-p"></p>
+  <figure>
+    <figcaption class="ct">Öppningshelg i USA, Hunger Games-filmerna</figcaption>
+    <figcaption class="cs">Miljoner US-dollar. Sunrise on the Reaping har bara visats en vecka.</figcaption>
+    <div id="c7"></div>
+    <p class="src">Källa: The Numbers, <a href="https://www.the-numbers.com/movies/franchise/Hunger-Games">Hunger Games-franchisen</a>, värden t.o.m. 27 nov 2026. Sunrise: öppningshelg 20–22 nov 2026 enligt The Numbers; siffran kan revideras. Löpande priser.</p>
+  </figure>
+  <p class="measure" style="margin-top:1.4rem" id="back-p2"></p>
+</section>
+
+<section id="metod">
+  <h2>Metod och begränsningar</h2>
+  <div class="measure" id="metod"></div>
+</section>
+
+<section id="kallor">
+  <h2>Källor</h2>
+  <ol class="sources" id="srcs"></ol>
+</section>
+
+<footer class="wrap">
+  <p class="note">Ögonblicksbild: IMDb 12 januari 2026. Box office-uppgifter hämtade från The Numbers i november 2026. Alla siffror på sidan är antingen beräknade från IMDb-filen eller hämtade från länkad källa.</p>
+</footer>
+</main>
+
+<script>
+const D = /*DATA*/;
+</script>
+<script>
+(function(){
+'use strict';
+const NS='http://www.w3.org/2000/svg';
+const $=(s,r=document)=>r.querySelector(s);
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function T(txt,attrs,parent){const e=S('text',attrs,parent);e.textContent=txt;return e;}
+const fmt=(x,d=0)=>{const s=Math.abs(x).toFixed(d);const p=s.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (x<0&&+s!==0?'−':'')+p[0]+(p[1]?','+p[1]:'');};
+const pct=(x,d=1)=>fmt(x*100,d)+' %';
+const COL={HP:'#4d4d4d',HG:'#f47230',DV:'#257de0',TW:'#00b894',MR:'#ee7fac',OTH:'#c2c2c2'};
+const NAME={HP:'Harry Potter (jämförelse)',HG:'Hunger Games',DV:'Divergent',TW:'Twilight',MR:'Maze Runner',OTH:'Övriga YA-filmer'};
+const SNAME={HP:'Harry Potter',HG:'Hunger Games',DV:'Divergent',TW:'Twilight',MR:'Maze Runner'};
+const SER=D.series;
+const tip=$('#tip');
+function tipShow(html,x,y){tip.innerHTML=html;tip.style.opacity=1;const w=tip.offsetWidth,h=tip.offsetHeight;let L=x+14,Tp=y+14;if(L+w>innerWidth-8)L=x-w-14;if(L<8)L=8;if(Tp+h>innerHeight-8)Tp=y-h-14;if(Tp<8)Tp=8;tip.style.left=L+'px';tip.style.top=Tp+'px';}
+function tipHide(){tip.style.opacity=0;}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('svg'))tipHide();});
+function hover(el,fn){el.addEventListener('pointerenter',e=>tipShow(fn(),e.clientX,e.clientY));el.addEventListener('pointermove',e=>tipShow(fn(),e.clientX,e.clientY));el.addEventListener('pointerleave',tipHide);el.addEventListener('pointerdown',e=>tipShow(fn(),e.clientX,e.clientY));}
+const sw=(c)=>`<i style="background:${c}"></i>`;
+function legend(el,items){el.innerHTML=items.map(k=>`<span>${sw(COL[k])}${NAME[k]}</span>`).join('');}
+function niceTicks(max,n){const step=[1,2,2.5,5,10].map(m=>m*Math.pow(10,Math.floor(Math.log10(max/n)))).find(s=>max/s<=n+.01)||max/n;const t=[];for(let v=0;v<=max+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+const W=el=>Math.max(300,Math.floor(el.getBoundingClientRect().width||el.parentNode.getBoundingClientRect().width||600));
+
+/* ---------- CHART 1: index per part ---------- */
+const KEYS1=['HP','HG','TW','DV','MR'];
+const IDX={};KEYS1.forEach(k=>{const L=SER[k].filter(f=>!(k==='HG'&&f.y>2015));IDX[k]=L.map(f=>({part:f.part,t:f.t,y:f.y,n:f.n,w:f.w,i:100*f.n/L[0].n}));});
+let step1=0;
+const STEPVIS={0:['HP'],1:['HP','HG'],2:['HP','HG','TW'],3:KEYS1,4:KEYS1};
+function drawC1(){
+  const host=$('#c1');host.innerHTML='';
+  const w=W(host);const mob=w<520;
+  const h=mob?Math.round(Math.min(window.innerHeight*0.42,300)):Math.round(Math.min(window.innerHeight*0.62,Math.max(360,w*0.7)));
+  const m={l:34,r:mob?118:130,t:12,b:34};const iw=w-m.l-m.r,ih=h-m.t-m.b;
+  const svg=S('svg',{width:w,height:h,viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':'Linjediagram: röster per del indexerat till första filmen, för fem serier'},host);
+  const x=p=>m.l+(p-1)/7*iw, y=v=>m.t+ih-(v/120)*ih;
+  [0,25,50,75,100].forEach(v=>{S('line',{x1:m.l,x2:w-m.r,y1:y(v),y2:y(v),stroke:v===100?'#c2c2c2':'#e7e7e7','stroke-width':1,'stroke-dasharray':v===100?'4 3':null},svg);T(String(v),{x:m.l-6,y:y(v)+4,'text-anchor':'end',class:'t2'},svg);});
+  for(let p=1;p<=8;p++)T(String(p),{x:x(p),y:h-m.b+16,'text-anchor':'middle',class:'t2'},svg);
+  T('Del i serien',{x:m.l+iw/2,y:h-4,'text-anchor':'middle',class:'t2'},svg);
+  const gs={};
+  // line paths and labels
+  const labels=[];
+  KEYS1.forEach(k=>{
+    const g=S('g',{'data-k':k},svg);gs[k]=g;
+    const pts=IDX[k];
+    S('path',{d:pts.map((q,i)=>(i?'L':'M')+x(q.part)+' '+y(q.i)).join(''),fill:'none',stroke:COL[k],'stroke-width':2.4,'stroke-linejoin':'round','stroke-linecap':'round'},g);
+    pts.forEach(q=>S('circle',{cx:x(q.part),cy:y(q.i),r:4,fill:COL[k],stroke:'#fff','stroke-width':1.5},g));
+    const e=pts[pts.length-1];labels.push({k,x:x(e.part),y:y(e.i),v:e.i});
+  });
+  // label placement: right of the line end, in a column at x of the group's max end; resolve collisions
+  const colX=Math.max(...labels.map(l=>l.x));
+  labels.sort((a,b)=>a.y-b.y);
+  const pos=labels.map(l=>({...l,ly:l.y}));
+  for(let i=1;i<pos.length;i++){if(pos[i].ly-pos[i-1].ly<15)pos[i].ly=pos[i-1].ly+15;}
+  pos.forEach(l=>{
+    const g=gs[l.k];
+    const lx=Math.max(l.x,colX-(l.k==='HP'||l.k==='TW'?0:0))+12;
+    const lxx=l.k==='HP'?l.x+12:Math.max(l.x+12,x(5)+12);
+    if(Math.abs(l.ly-l.y)>2||lxx-l.x>20)S('line',{x1:l.x+6,y1:l.y,x2:lxx-3,y2:l.ly,stroke:COL[l.k],'stroke-width':1,opacity:.7},g);
+    T(`${SNAME[l.k]} ${fmt(l.v)}`,{x:lxx,y:l.ly+4,class:'halo',style:'font-weight:600'},g);
+  });
+  KEYS1.forEach(k=>{gs[k].style.transition='opacity .45s';gs[k].style.opacity=STEPVIS[step1].includes(k)?1:0;});
+  // hover columns
+  const hit=S('g',{},svg);
+  for(let p=1;p<=8;p++){
+    const r=S('rect',{x:x(p)-iw/14,y:m.t,width:iw/7,height:ih,fill:'transparent',style:'cursor:crosshair'},hit);
+    hover(r,()=>{
+      const rows=KEYS1.filter(k=>STEPVIS[step1].includes(k)).map(k=>IDX[k].find(q=>q.part===p)).map((q,i)=>q?`<div>${sw(COL[KEYS1.filter(k=>STEPVIS[step1].includes(k))[i]])}${q.t.replace('Harry Potter and the ','HP: ').replace('The Hunger Games: ','').replace('The Twilight Saga: ','').replace('The Divergent Series: ','')} (${q.y}): <b>${fmt(q.i)}</b> <span class="k">· ${fmt(q.n/1000)} tn röster, betyg ${fmt(q.w,1)}</span></div>`:'').join('');
+      return `<b>Del ${p}</b> <span class="k">index (första filmen = 100)</span>${rows}`;
+    });
+  }
+  const c1=svg;c1.querySelectorAll('g[data-k]').forEach(g=>g.parentNode.insertBefore(g,hit));
+}
+function table1(){
+  const t=$('#t1');let h='<thead><tr><th>Film</th><th>År</th><th>Del</th><th>Röster</th><th>Index</th><th>Betyg</th></tr></thead><tbody>';
+  KEYS1.forEach(k=>{
+    const L=SER[k];
+    L.forEach(f=>{h+=`<tr><td>${f.t}${k==='HG'&&f.y>2015?' (prequel)':''}</td><td>${f.y}</td><td>${f.part}</td><td>${fmt(f.n)}</td><td>${fmt(100*f.n/L[0].n)}</td><td>${fmt(f.w,1)}</td></tr>`});
+  });
+  t.innerHTML=h+'</tbody>';
+}
+const stepEls=[...document.querySelectorAll('.step')];
+let shown=-1;
+function setStep(s){step1=s;
+  const st=$('#stack');
+  if(s!==shown){
+    const cards=[...st.children];
+    if(s>shown){for(let i=shown+1;i<=s;i++){const c=document.createElement('div');c.className='card';c.innerHTML=stepEls[i].firstElementChild.innerHTML;st.appendChild(c);}}
+    else{cards.slice(s+1).forEach(c=>c.remove());}
+    shown=s;
+    [...st.children].forEach((c,i)=>c.classList.toggle('on',i===s));
+  }document.querySelectorAll('#c1 g[data-k]').forEach(g=>{g.style.opacity=STEPVIS[s].includes(g.dataset.k)?1:0;});}
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)setStep(+e.target.dataset.s);});},{rootMargin:'-55% 0px -40% 0px'});
+  stepEls.forEach(e=>io.observe(e));
+}
+if(!('IntersectionObserver' in window))step1=4;
+
+/* ---------- CHART 2: wave by year ---------- */
+const ORDER2=['HP','TW','HG','DV','MR','OTH'];
+const FILMS=[];
+KEYS1.forEach(k=>SER[k].forEach(f=>{if(f.y>=2001&&f.y<=2021)FILMS.push({k,t:f.t,y:f.y,n:f.n,w:f.w,g:f.g});}));
+D.oth.forEach(f=>{if(f.y>=2001&&f.y<=2021)FILMS.push({k:'OTH',t:f.t,y:f.y,n:f.n,w:f.w,g:f.g});});
+const GSV0={Romance:'romantik',Horror:'skräck','Sci-Fi':'science fiction',Fantasy:'fantasy',Drama:'drama',Adventure:'äventyr',Action:'action',Family:'familj',Comedy:'komedi',Thriller:'thriller',Mystery:'mysterium',Crime:'kriminal',Animation:'animation',Biography:'biografi',History:'historia',Music:'musik',Musical:'musikal',Sport:'sport',War:'krig'};
+const gen=g=>g?'Genre: '+g.split(',').map(x=>GSV0[x]||x).join(', '):'';
+const YEARS=[];for(let y=2001;y<=2021;y++)YEARS.push(y);
+const YSUM={};YEARS.forEach(y=>YSUM[y]=FILMS.filter(f=>f.y===y).reduce((a,f)=>a+f.n,0));
+const YCNT={};YEARS.forEach(y=>YCNT[y]=FILMS.filter(f=>f.y===y).length);
+const peakY=YEARS.reduce((a,y)=>YSUM[y]>YSUM[a]?y:a,YEARS[0]);
+function intro2(){
+  $('#wave-p').innerHTML=`Jag har plockat ut ${FILMS.length} filmatiseringar av ungdoms- och unga vuxna-böcker ur IMDb-filen och lagt ihop deras röster per premiärår. Mätt så toppar vågen ${peakY}, med ${fmt(YSUM[peakY]/1e6,1)} miljoner röster fördelade på ${YCNT[peakY]} filmer. ${YEARS.includes(2016)?'2016 är motsvarande siffra '+fmt(YSUM[2016]/1e6,2)+' miljoner på '+YCNT[2016]+' filmer, och 2017 '+fmt(YSUM[2017]/1e6,2)+' miljoner på en film.':''}`;
+}
+function drawC2(){
+  const host=$('#c2');host.innerHTML='';
+  const w=W(host);const mob=w<520;const h=mob?340:440;
+  const m={l:mob?34:44,r:8,t:30,b:30};const iw=w-m.l-m.r,ih=h-m.t-m.b;
+  const svg=S('svg',{width:w,height:h,viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':'Staplat stapeldiagram: antal IMDb-röster på YA-filmatiseringar per premiärår 2001 till 2021'},host);
+  const maxv=2.5e6;const y=v=>m.t+ih-v/maxv*ih;
+  [0,.5,1,1.5,2,2.5].forEach(v=>{S('line',{x1:m.l,x2:w-m.r,y1:y(v*1e6),y2:y(v*1e6),stroke:v?'#e7e7e7':'#c2c2c2'},svg);T(fmt(v,1),{x:m.l-6,y:y(v*1e6)+4,'text-anchor':'end',class:'t2'},svg);});
+  T('milj. röster',{x:m.l-6,y:12,'text-anchor':'start',class:'t2'},svg);
+  const bw=iw/YEARS.length;const bwi=Math.max(6,bw-(mob?3:6));
+  YEARS.forEach((yr,i)=>{
+    const cx=m.l+bw*i+bw/2;
+    if(!mob||yr%2===1||yr===2001)T(mob?String(yr).slice(2):String(yr),{x:cx,y:h-m.b+16,'text-anchor':'middle',class:'t2'},svg);
+    let acc=0;
+    const fs=[];ORDER2.forEach(k=>FILMS.filter(f=>f.y===yr&&f.k===k).sort((a,b)=>b.n-a.n).forEach(f=>fs.push(f)));
+    fs.forEach(f=>{
+      const y0=y(acc),y1=y(acc+f.n);acc+=f.n;
+      const r=S('rect',{x:cx-bwi/2,y:y1,width:bwi,height:Math.max(0,y0-y1),fill:COL[f.k],stroke:'#fff','stroke-width':2,'stroke-linejoin':'miter'},svg);
+      hover(r,()=>`<b>${f.t}</b> (${f.y})<div>${sw(COL[f.k])}${NAME[f.k]}</div><div><b>${fmt(f.n/1000)} tn</b> röster · betyg ${fmt(f.w,1)}</div><div class="k">${gen(f.g)}</div><div class="k">${yr}: totalt ${fmt(YSUM[yr]/1e6,2)} milj. röster, ${YCNT[yr]} film${YCNT[yr]>1?'er':''}</div>`);
+    });
+  });
+  // annotations
+  const px=YEARS.indexOf(peakY),cxp=m.l+bw*px+bw/2;
+  T(`${peakY}: ${fmt(YSUM[peakY]/1e6,1)} milj.`,{x:cxp,y:y(YSUM[peakY])-8,'text-anchor':mob?'middle':'middle',style:'font-weight:650'},svg);
+  const i16=YEARS.indexOf(2016),cx16=m.l+bw*i16+bw/2;
+  const ytxt=y(YSUM[2016])-(mob?44:46);
+  S('line',{x1:cx16,x2:cx16,y1:y(YSUM[2016])-4,y2:ytxt+6,stroke:'#191919','stroke-width':1},svg);
+  const l1=T(`2016: ${fmt(YSUM[2016]/1e6,2)}`,{x:cx16-4,y:ytxt,'text-anchor':'start',style:'font-weight:650'},svg);
+  const i14=YEARS.indexOf(2012);
+}
+function legend2(){legend($('#leg2'),['HP','TW','HG','DV','MR','OTH']);}
+
+/* ---------- CHART 3: small multiples ---------- */
+const GROSS={ // världsintäkt, MUSD, The Numbers
+  TW:[403.7,688.1,705.1,682.4,830.3],
+  HG:[677.9,864.8,766.6,650.5,347.9,279.9],
+  DV:[276.0,295.1,172.3],
+  MR:[348.3,310.6,265.9]
+};
+const GROSS_NOTE={HG:'Sunrise on the Reaping: pågår, 279,9 MUSD världen t.o.m. 27 nov 2026'};
+function drawSM(){
+  const host=$('#c3');host.innerHTML='';
+  const hdr=['Serie','Röster (tusental, skala 0–1 100)','Betyg (IMDb, viktat, skala 4–9)','Världsintäkt (MUSD, skala 0–900)'];
+  hdr.forEach((t,i)=>{const d=document.createElement('div');d.className='colh';d.textContent=t;host.appendChild(d);});
+  const rowsOrder=['HP','HG','TW','DV','MR'];
+  const probe=document.createElement('div');probe.style.cssText='grid-column:2';host.appendChild(probe);
+  const cw=Math.floor(probe.getBoundingClientRect().width);host.removeChild(probe);
+  const w=Math.max(96,cw||120);const h=(innerWidth<=560?136:124);
+  rowsOrder.forEach(k=>{
+    const L=SER[k];
+    const rh=document.createElement('div');rh.className='rowh';rh.innerHTML=`<i style="background:${COL[k]}"></i>${SNAME[k]}<small>${L[0].y}–${L[L.length-1].y}</small>`;host.appendChild(rh);
+    [['n',1100,'v'],['w',null,'r'],['g',900,'g']].forEach(([mt,mx,type])=>{
+      const cell=document.createElement('div');cell.className='cell';host.appendChild(cell);
+      if(type==='g'&&!GROSS[k]){cell.innerHTML='<div class="none">Ingen enhetlig källa funnen</div>';return;}
+      const svg=S('svg',{width:w,height:h,viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':`${SNAME[k]}: ${hdr[['n','w','g'].indexOf(mt)+1]}`},cell);
+      const m={l:4,r:4,t:(innerWidth<=560?30:18),b:18};const iw=w-m.l-m.r,ih=h-m.t-m.b;
+      if(innerWidth<=560)T(type==='g'?'MUSD (0–900)':(type==='r'?'Betyg (4–9)':'Röster, tn (0–1 100)'),{x:m.l,y:10,class:'t2',style:'font-size:10.5px;font-weight:600'},svg);
+      const N=type==='g'?GROSS[k].length:L.length;
+      const slots=Math.max(N,k==='HP'?8:(k==='HG'?6:5));
+      const bw=iw/slots;const bwi=Math.min(28,Math.max(7,bw-4));
+      const cx=i=>m.l+bw*i+bw/2;
+      const base=m.t+ih;
+      S('line',{x1:m.l,x2:w-m.r,y1:base,y2:base,stroke:'#c2c2c2'},svg);
+      for(let i=0;i<slots;i++)T(String(i+1),{x:cx(i),y:h-4,'text-anchor':'middle',class:'t2',style:'font-size:10.5px'},svg);
+      if(type==='r'){
+        const y=v=>m.t+ih-(v-4)/(9-4)*ih;
+        [5,6,7,8].forEach(v=>{S('line',{x1:m.l,x2:w-m.r,y1:y(v),y2:y(v),stroke:'#e7e7e7'},svg);});
+        const main=L.filter(f=>!(k==='HG'&&f.y>2015));
+        S('path',{d:main.map((f,i)=>(i?'L':'M')+cx(i)+' '+y(f.w)).join(''),fill:'none',stroke:COL[k],'stroke-width':2,'stroke-linejoin':'round'},svg);
+        L.forEach((f,i)=>{
+          const pre=(k==='HG'&&f.y>2015);
+          const c=S('circle',{cx:cx(i),cy:y(f.w),r:4.3,fill:pre?'#fff':COL[k],stroke:pre?COL[k]:'#fff','stroke-width':pre?2:1.5},svg);
+          if(i===0||i===main.length-1||pre||w>180)T(fmt(f.w,1),{x:cx(i),y:y(f.w)-8,'text-anchor':'middle',class:'halo',style:'font-size:10.5px'},svg);
+          const hit=S('circle',{cx:cx(i),cy:y(f.w),r:12,fill:'transparent'},svg);
+          hover(hit,()=>`<b>${f.t}</b> (${f.y})<div>Betyg <b>${fmt(f.w,1)}</b> · ${fmt(f.n/1000)} tn röster</div>`);
+        });
+      } else {
+        const vals=type==='g'?GROSS[k]:L.map(f=>f.n/1000);
+        const y=v=>base-v/mx*ih;
+        [mx/2,mx].forEach(v=>{S('line',{x1:m.l,x2:w-m.r,y1:y(v),y2:y(v),stroke:'#e7e7e7'},svg);});
+        vals.forEach((v,i)=>{
+          const pre=(k==='HG'&&i>=4);const live=(type==='g'&&k==='HG'&&i===5);
+          const r=S('rect',{x:cx(i)-bwi/2,y:y(v),width:bwi,height:Math.max(1,base-y(v)),fill:live?'#fff':COL[k],stroke:live?COL[k]:(pre?'#fff':'none'),'stroke-width':live?2:0,'stroke-dasharray':live?'3 2':null,opacity:pre&&!live?.55:1},svg);
+          if(bw>=19||i===0||i===vals.length-1)T(fmt(v),{x:Math.max(cx(i),m.l+12),y:y(v)-3,'text-anchor':'middle',class:'halo',style:'font-size:10.5px'},svg);
+          const f=L[i];
+          hover(r,()=>type==='g'?`<b>${f?f.t:'The Hunger Games: Sunrise on the Reaping'}</b> (${f?f.y:2026})<div>Världsintäkt <b>${fmt(v,1)} MUSD</b>${live?' <span class="k">(pågår)</span>':''}</div>`:`<b>${f.t}</b> (${f.y})<div><b>${fmt(f.n)}</b> röster</div>`);
+        });
+      }
+    });
+  });
+}
+
+/* ---------- CHART 3b: launch films ---------- */
+const LAUNCH=[
+ ['Eragon',2006,249.5,100,'OTH'],['The Golden Compass',2007,367.3,205,'OTH'],['Twilight',2008,403.7,37,'TW'],['Percy Jackson: The Lightning Thief',2010,223.1,95,'OTH'],
+ ['The Hunger Games',2012,677.9,80,'HG'],['Beautiful Creatures',2013,60.3,50,'OTH'],['The Mortal Instruments: City of Bones',2013,76.0,60,'OTH'],["Ender's Game",2013,128.0,110,'OTH'],
+ ['Divergent',2014,276.0,85,'DV'],['The Maze Runner',2014,348.3,34,'MR'],['The Fault in Our Stars',2014,307.2,12,'OTH'],['The Giver',2014,66.5,25,'OTH'],
+ ['The 5th Wave',2016,111.3,38,'OTH'],['The Darkest Minds',2018,38.4,34,'OTH'],['Mortal Engines',2018,85.6,100,'OTH'],['Chaos Walking',2021,27.1,100,'OTH']];
+function drawC3b(){
+  const host=$('#c3b');host.innerHTML='';
+  const w=W(host);const mob=w<520;const rh=mob?28:27;const m={l:mob?132:216,r:mob?44:56,t:6,b:26};
+  const h=m.t+m.b+LAUNCH.length*rh;const iw=w-m.l-m.r;const mx=900;const x=v=>m.l+v/mx*iw;
+  const svg=S('svg',{width:w,height:h,viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':'Stapeldiagram: världsintäkt och budget för första filmen i försökta YA-serier'},host);
+  [0,200,400,600,800].forEach(v=>{S('line',{x1:x(v),x2:x(v),y1:m.t,y2:h-m.b,stroke:v?'#e7e7e7':'#c2c2c2'},svg);T(String(v),{x:x(v),y:h-m.b+16,'text-anchor':'middle',class:'t2'},svg);});
+  LAUNCH.forEach((f,i)=>{
+    const yy=m.t+i*rh+rh/2;
+    const nm=mob?f[0].replace('The Mortal Instruments: City of Bones','Mortal Instruments').replace('Percy Jackson: The Lightning Thief','Percy Jackson').replace('The ',''):f[0];
+    T(`${nm} ${f[1]}`,{x:m.l-8,y:yy+4,'text-anchor':'end',style:mob?'font-size:11px':''},svg);
+    const bh=14;
+    const r=S('rect',{x:m.l,y:yy-bh/2,width:Math.max(1,x(f[2])-m.l),height:bh,fill:COL[f[4]],rx:0},svg);
+    S('line',{x1:x(f[3]),x2:x(f[3]),y1:yy-10,y2:yy+10,stroke:'#191919','stroke-width':2.2},svg);
+    T(fmt(f[2]),{x:Math.max(x(f[2]),x(f[3]))+6,y:yy+4,class:'halo',style:'font-weight:600'},svg);
+    const hit=S('rect',{x:0,y:yy-rh/2,width:w,height:rh,fill:'transparent'},svg);
+    hover(hit,()=>`<b>${f[0]}</b> (${f[1]})<div>Världsintäkt <b>${fmt(f[2],1)} MUSD</b></div><div>Produktionsbudget <b>${fmt(f[3])} MUSD</b></div><div class="k">intäkt ÷ budget: ${fmt(f[2]/f[3],1)} ggr</div>`);
+  });
+  T('miljoner US-dollar, världen',{x:m.l,y:h-2,class:'t2',style:'font-size:11px'},svg);
+  const lg=$('#leg3b');lg.innerHTML=['TW','HG','DV','MR','OTH'].map(k=>`<span>${sw(COL[k])}${k==='OTH'?'Övriga försök':NAME[k]}</span>`).join('')+`<span><i style="background:#191919;width:3px;height:.9rem"></i>Produktionsbudget</span>`;
+}
+
+/* ---------- CHART 4: HG distributions ---------- */
+function drawC4(){
+  const host=$('#c4');host.innerHTML='';
+  const hg=SER.HG;const med=D.med;
+  const Wh=W(host);const cols=Wh>900?5:(Wh>520?3:2);host.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;const cw=Math.floor((Wh-(cols-1)*16)/cols);
+  hg.forEach(f=>{
+    const cell=document.createElement('div');cell.className='cell';host.appendChild(cell);
+    const nm=f.t.replace('The Hunger Games: ','').replace('The Hunger Games','Hunger Games');
+    cell.innerHTML=`<h4>${nm} (${f.y})</h4>`;
+    const w=cw,h=96,m={l:2,r:2,t:6,b:16};const iw=w-m.l-m.r,ih=h-m.t-m.b;const mx=0.32;
+    const svg=S('svg',{width:w,height:h,viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':`Röstfördelning ${nm}`},cell);
+    const bw=iw/10;const sh=f.d.map(v=>v/f.n);const y=v=>m.t+ih-v/mx*ih;
+    S('line',{x1:m.l,x2:w-m.r,y1:m.t+ih,y2:m.t+ih,stroke:'#c2c2c2'},svg);
+    sh.forEach((v,i)=>{
+      const r=S('rect',{x:m.l+bw*i+1,y:y(v),width:bw-2,height:Math.max(0,m.t+ih-y(v)),fill:COL.HG},svg);
+      T(String(i+1),{x:m.l+bw*i+bw/2,y:h-3,'text-anchor':'middle',class:'t2',style:'font-size:10px'},svg);
+      hover(r,()=>`<b>${nm}</b><div>Betyg ${i+1}: <b>${pct(v)}</b> <span class="k">(${fmt(f.d[i])} röster)</span></div><div class="k">medianfilm: ${pct(med[i])}</div>`);
+    });
+    S('path',{d:med.map((v,i)=>(i?'L':'M')+(m.l+bw*i+bw/2)+' '+y(v)).join(''),fill:'none',stroke:'#191919','stroke-width':1.4,'stroke-dasharray':'3 2'},svg);
+    const p=document.createElement('p');p.innerHTML=`1:or + 10:or: <b>${pct(f.pol)}</b>`;cell.appendChild(p);
+  });
+  const note=document.createElement('p');note.className='note';note.style.cssText='grid-column:1/-1;margin:0';note.innerHTML='<span style="display:inline-block;width:1.4rem;border-top:2px dashed #191919;vertical-align:middle;margin-right:.4rem"></span>medianfilm i hela filen &nbsp; <i style="display:inline-block;width:.7rem;height:.7rem;background:#f47230;border-radius:2px;margin:0 .3rem 0 .6rem"></i>Hunger Games';host.appendChild(note);
+}
+function table4(){
+  const t=$('#t4');const medp=D.stats.polmed;
+  let h='<thead><tr><th>Film</th><th>År</th><th>Röster</th><th>Viktat betyg</th><th>Aritm. medel</th><th>Skillnad</th><th style="min-width:150px">Polarisering</th></tr></thead><tbody>';
+  SER.HG.slice().sort((a,b)=>a.y-b.y).forEach(f=>{
+    const d=f.a-f.w;
+    const bw=130,mx=0.18;
+    h+=`<tr><td>${f.t.replace('The Hunger Games: ','').replace('The Hunger Games','Hunger Games')}</td><td>${f.y}</td><td>${fmt(f.n)}</td><td>${fmt(f.w,1)}</td><td>${fmt(f.a,2)}</td><td>${d>=0?'+':'−'}${fmt(Math.abs(d),2)}</td><td><svg width="${bw+44}" height="16" style="display:inline-block;vertical-align:middle"><rect x="0" y="3" width="${f.pol/mx*bw}" height="10" fill="${COL.HG}"/><line x1="${medp/mx*bw}" x2="${medp/mx*bw}" y1="0" y2="16" stroke="#191919" stroke-width="1.6"/><text x="${bw+4}" y="12" style="font-size:11px">${pct(f.pol)}</text></svg></td></tr>`;
+  });
+  t.innerHTML=h+'</tbody>';
+}
+
+/* ---------- CHART 5: timeline ---------- */
+const U='https://';
+const EV=[
+ // lane A: böcker och filmer
+ {l:0,t:2008.71,s:'Boken',lab:'Hunger Games, boken',txt:'The Hunger Games kommer ut på Scholastic den 14 september 2008.',src:[['Wikipedia: The Hunger Games (novel)',U+'en.wikipedia.org/wiki/The_Hunger_Games_(novel)']]},
+ {l:0,t:2008.89,s:'Twilight',lab:'Twilight, filmen',txt:'Premiär november 2008. Världsintäkt 403,7 miljoner dollar mot en budget på 37.',src:[['The Numbers: Twilight',U+'www.the-numbers.com/movies/franchise/Twilight']]},
+ {l:0,t:2012.2,s:'HG 1',lab:'Hunger Games, film 1',txt:'Mars 2012. Världsintäkt 677,9 miljoner dollar; öppningshelg i USA 152,5.',src:[['The Numbers: Hunger Games',U+'www.the-numbers.com/movies/franchise/Hunger-Games']]},
+ {l:0,t:2013.88,s:'CF',lab:'Catching Fire',txt:'November 2013. 864,8 miljoner dollar världen över, seriens högsta siffra.',src:[['The Numbers: Hunger Games',U+'www.the-numbers.com/movies/franchise/Hunger-Games']]},
+ {l:0,t:2014.2,s:'Divergent',lab:'Divergent',txt:'Mars 2014. 276,0 miljoner dollar världen över.',src:[['The Numbers: Divergent',U+'www.the-numbers.com/movie/Divergent']]},
+ {l:0,t:2014.7,s:'Maze Runner',lab:'Maze Runner',txt:'September 2014. 348,3 miljoner dollar på en budget om 34 miljoner.',src:[['The Numbers: The Maze Runner',U+'www.the-numbers.com/movie/Maze-Runner-The']]},
+ {l:0,t:2015.88,s:'MJ 2',lab:'Mockingjay del 2',txt:'November 2015, sista filmen i huvudserien. Världsintäkt 650,5 miljoner dollar.',src:[['The Numbers: Hunger Games',U+'www.the-numbers.com/movies/franchise/Hunger-Games']]},
+ {l:0,t:2016.2,s:'Allegiant',lab:'Allegiant',txt:'Mars 2016. 172,3 miljoner dollar världen över, mot 295,1 för föregångaren Insurgent.',src:[['The Numbers: Allegiant',U+'www.the-numbers.com/movie/Divergent-Series-Allegiant-The'],['The Numbers: Insurgent',U+'www.the-numbers.com/movie/Divergent-Series-Insurgent-The']]},
+ {l:0,t:2020.37,s:'Ballad',lab:'Ballad, boken',txt:'Maj 2020. Över 270 000 sålda exemplar första veckan; YA-fiktion i USA växte 77,4 procent den veckan.',src:[['Publishers Weekly, 1 juni 2020',U+'www.publishersweekly.com/pw/print/20200601/83464-print-units-jumped-11-in-mid-may.html']]},
+ {l:0,t:2023.88,s:'Ballad film',lab:'Ballad, filmen',txt:'November 2023. Öppningshelg 44,6 miljoner dollar i USA, världsintäkt 347,9.',src:[['The Numbers: Hunger Games',U+'www.the-numbers.com/movies/franchise/Hunger-Games']]},
+ {l:0,t:2025.21,s:'Sunrise bok',lab:'Sunrise, boken',txt:'18 mars 2025. Scholastic uppger 1,5 miljoner sålda engelskspråkiga exemplar första veckan, 1,2 miljoner i USA.',src:[['Scholastic, pressmeddelande 27 mars 2025',U+'www.scholastic.com/newsroom/all-news/press-release/sunrise-on-the-reaping-new-novel-in-the-worldwide-bestselling-hu.html/a%3Db'],['Publishers Weekly',U+'www.publishersweekly.com/pw/by-topic/childens/childrens-book-news/article/97423-suzanne-collins-has-another-hit-with-sunrise-on-the-reaping.html']]},
+ {l:0,t:2026.89,s:'Sunrise film',lab:'Sunrise, filmen',txt:'20 november 2026. Öppningshelg 119,3 miljoner dollar i USA; 279,9 miljoner världen över t.o.m. 27 november (The Numbers). Rotten Tomatoes startade på cirka 70 procent.',src:[['The Numbers: Sunrise on the Reaping',U+'www.the-numbers.com/movie/Hunger-Games-The-Sunrise-on-the-Reaping-%282026%29'],['ComicBookMovie, 17 nov 2026',U+'comicbookmovie.com/sci_fi/the-hunger-games-sunrise-on-the-reapings-rotten-tomatoes-score-revealed-let-there-never-be-another-a231052']]},
+ // lane B: samhälle
+ {l:1,t:2008.71,s:'Lehman',lab:'Lehman Brothers',txt:'Lehman Brothers går i konkurs 15 september 2008, en symbol för finanskrisen.',src:[['Britannica: bankruptcy of Lehman Brothers',U+'www.britannica.com/print/article/2208103']]},
+ {l:1,t:2010.0,s:'Ungdomsarb.',lab:'Ungdomsarbetslöshet',txt:'OECD-området totalt: arbetslösheten bland 15–24-åringar steg från 11,9 procent (2007) till 16,7 (2010). OECD:s arbetspapper från 2010 noterar över 40 procent i Spanien.',src:[['FRED/OECD: LRUN24TTO1A156S',U+'fred.stlouisfed.org/data/LRUN24TTO1A156S'],['OECD: Rising youth unemployment during the crisis',U+'oecd.org/en/publications/rising-youth-unemployment-during-the-crisis_5kmh79zb2mmv-en']]},
+ {l:1,t:2010.96,s:'Arabiska våren',lab:'Arabiska våren',txt:'Protesterna i Tunisien börjar 17 december 2010 och sprider sig i regionen.',src:[['Britannica: Arab Spring',U+'kids.britannica.com/students/article/Arab-Spring/570981']]},
+ {l:1,t:2011.71,s:'OWS',lab:'Occupy Wall Street',txt:'Protesten mot ekonomisk ojämlikhet börjar 17 september 2011 i Zuccotti Park, New York.',src:[['Britannica: Occupy Wall Street',U+'www.britannica.com/topic/Occupy-Wall-Street']]},
+ {l:1,t:2014.38,s:'Thailand',lab:'Kuppen i Thailand',txt:'Militärkupp i maj 2014. Motståndare börjar använda Hunger Games-hälsningen.',src:[['NPR, 4 juni 2014',U+'www.npr.org/sections/parallels/2014/06/04/318762362/the-thai-protest-thats-straight-from-the-hunger-games']]},
+ // lane C: kultur
+ {l:2,t:2012.99,s:'Bokmarknad',lab:'YA-böcker +13,1 %',txt:'2012 ökade försäljningen av barn- och YA-böcker i USA med 13,1 procent, främst tack vare Hunger Games (AAP). Utan serien föll barnböcker i hårda pärmar 14,3 procent januari–oktober 2013. Enligt Nielsen gjordes 79 procent av YA-köpen december 2012–november 2013 av personer över 18.',src:[['CSMonitor/AAP',U+'csmonitor.com/Books/chapter-and-verse/2013/0430/The-Hunger-Games-trilogy-drives-juvenile-fiction-sales-up-13.1-percent-for-2012'],['CCBC-Net (Nielsen)',U+'labweb.education.wisc.edu/ccbc-net/2014-02/19172.html']]},
+ {l:2,t:2013.75,s:'NPR',lab:'NPR: ekonomin skrämmer tonåringar',txt:'NPR (30 september 2013) kopplar YA-dystopiernas teman till ekonomisk oro och klasskonflikt.',src:[['NPR',U+'www.npr.org/2013/09/30/226472708/whats-terrifying-teens-in-todays-ya-novels-the-economy']]},
+ {l:2,t:2013.9,s:'Bågskytte',lab:'Bågskytte-boom',txt:'USA Archery: individuella medlemskap steg från 4 185 (nov 2011) till nära 8 600 (nov 2013), plus 105 procent. Siffrorna är organisationens egna.',src:[['Las Vegas Review-Journal (citerar USA Archery)',U+'www.reviewjournal.com/sports/sports-columns/in-the-outdoors/youth-feed-hunting-hunger-with-archery'],['NPR, 27 nov 2013',U+'www.npr.org/2013/11/27/247379498/more-girls-target-archery-inspired-by-the-hunger-games']]},
+ {l:2,t:2014.42,s:'Salut',lab:'Hälsningen i Bangkok',txt:'Juni 2014: tyst trefingerhälsning vid demonstrationer. Armén hotar med gripanden. Den 19–20 november 2014 grips fem studenter i Khon Kaen och tre i Bangkok vid Mockingjay del 1-premiären.',src:[['UPI, 20 nov 2014',U+'www.upi.com/Top_News/World-News/2014/11/20/Hunger-Games-screenings-nixed-in-Bangkok-as-pro-Deomocracy-groups-use-salute-from-film/3171416492217/'],['AP via Fox News',U+'foxnews.com/world/thai-police-arrest-three-students-for-using-banned-hunger-games-gesture']]},
+ {l:2,t:2016.0,s:'Generation K',lab:'"Generation K"',txt:'Ekonomen Noreena Hertz kallar dagens unga "Generation K" efter Katniss (2016), enligt Flynn & Hardstaff.',src:[['Flynn & Hardstaff, Project MUSE',U+'muse.jhu.edu/article/723505/pdf']]},
+ {l:2,t:2021.1,s:'Myanmar',lab:'Myanmar: hälsningen',txt:'Efter militärkuppen 1 februari 2021 används trefingerhälsningen i demonstrationerna, först av sjukvårdspersonal 3 februari.',src:[['Business Insider via Yahoo',U+'ca.news.yahoo.com/protesters-myanmar-using-three-finger-105007298.html']]},
+ {l:2,t:2022.5,s:'YA-print',lab:'YA-print rekordår',txt:'2022 var ett rekordår för YA i tryck i USA; 2023 låg försäljningen 56 procent över 2019 (Circana). Circana kopplar 2021 års tillväxt till TikTok och mun-till-mun, utan större filmsläpp.',src:[['Circana',U+'www.circana.com/post/more-growth-expected-for-the-young-adult-book-market']]}
+];
+const LANES=['Böcker och filmer','Samhälle','Kulturella signaler'];
+const UNEMP=[[2008,12.7],[2009,16.5],[2010,16.7],[2011,16.3],[2012,16.3],[2013,16.2],[2014,15.1],[2015,13.9],[2016,13.0]];
+function drawC5(){
+  const host=$('#c5');host.innerHTML='';
+  const w=Math.max(820,W(host));const m={l:118,r:18,t:6,b:24};const iw=w-m.l-m.r;
+  const x=t=>m.l+(t-2008)/(2027-2008)*iw;
+  // layout: levels per lane
+  const hL=15;let yy=m.t;const uh=100;
+  const lanesY=[];
+  const placed=EV.map(e=>({...e}));
+  [0,1,2].forEach(l=>{
+    const es=placed.filter(e=>e.l===l).sort((a,b)=>a.t-b.t);const occ=[];
+    es.forEach(e=>{const wlab=e.lab.length*6.1+14;const fl=x(e.t)>w-120;const a0=fl?x(e.t)-wlab:x(e.t)-6,a1=fl?x(e.t)+6:x(e.t)+wlab;let lv=0;while((occ[lv]||[]).some(r=>a0<r[1]&&a1>r[0]))lv++;e.lv=lv;(occ[lv]=occ[lv]||[]).push([a0,a1]);});
+    lanesY[l]={n:Math.max(...es.map(e=>e.lv))+1};
+  });
+  let top=uh+12;lanesY.forEach(L=>{L.y=top;L.h=L.n*hL+26;top+=L.h+6;});
+  const h=top+m.b;
+  const svg=S('svg',{width:w,height:h,viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':'Tidslinje 2008 till 2026 med filmer, samhällshändelser och kulturella signaler'},host);
+  // year axis grid
+  for(let yr=2008;yr<=2026;yr++){S('line',{x1:x(yr),x2:x(yr),y1:0,y2:h-m.b,stroke:'#f0f0f0'},svg);if(yr%2===0||yr===2026)T(String(yr),{x:x(yr),y:h-6,'text-anchor':'middle',class:'t2'},svg);}
+  // unemployment mini chart
+  const uy=v=>m.t+uh-10-(v-10)/(18-10)*(uh-38);
+  T('Arbetslöshet 15–24 år, OECD (%)',{x:m.l,y:m.t+10,class:'t2',style:'font-size:11px'},svg);
+  [12,14,16].forEach(v=>{S('line',{x1:m.l,x2:x(2027),y1:uy(v),y2:uy(v),stroke:'#e7e7e7'},svg);T(String(v),{x:m.l-6,y:uy(v)+4,'text-anchor':'end',class:'t2',style:'font-size:10.5px'},svg);});
+  S('path',{d:UNEMP.map((p,i)=>(i?'L':'M')+x(p[0]+.5)+' '+uy(p[1])).join(''),fill:'none',stroke:'#191919','stroke-width':2.2},svg);
+  UNEMP.forEach(p=>{const c=S('circle',{cx:x(p[0]+.5),cy:uy(p[1]),r:3.6,fill:'#191919',stroke:'#fff','stroke-width':1.2},svg);const hit=S('circle',{cx:x(p[0]+.5),cy:uy(p[1]),r:11,fill:'transparent'},svg);hover(hit,()=>`<b>${p[0]}</b><div>OECD totalt, 15–24 år: <b>${fmt(p[1],1)} %</b></div><div class="k">årsvärde, FRED/OECD</div>`);});
+  T('11,9 (2007) → 16,7 (2010) → 13,0 (2016)',{x:x(2016.9),y:uy(16.7)+4,class:'t2',style:'font-size:11px'},svg);
+  // lanes
+  lanesY.forEach((L,l)=>{
+    S('rect',{x:0,y:L.y,width:w,height:L.h,fill:l===1?'#fafafa':'#fff'},svg);
+    S('line',{x1:m.l,x2:x(2027),y1:L.y+12,y2:L.y+12,stroke:'#c2c2c2'},svg);
+    T(LANES[l],{x:4,y:L.y+16,style:'font-weight:650'},svg);
+  });
+  const leaders=S('g',{},svg);
+  const dets=$('#detail');
+  let sel=null;
+  const marks=[];
+  placed.forEach((e,i)=>{
+    const L=lanesY[e.l];const cx=x(e.t),cy=L.y+12;const col=e.l===0?'#191919':(e.l===1?'#5c5c5c':'#f47230');
+    const g=S('g',{style:'cursor:pointer',tabindex:0,role:'button','aria-label':e.lab},svg);
+    if(e.lv>0)S('line',{x1:cx,x2:cx,y1:cy,y2:cy+e.lv*hL+8,stroke:'#c2c2c2'},leaders);
+    const c=S('circle',{cx,cy,r:5.2,fill:col,stroke:'#fff','stroke-width':1.6},g);
+    const flip=cx>w-120;T(e.lab,{x:flip?cx+4:cx+7,y:cy+17+e.lv*hL,'text-anchor':flip?'end':'start',class:'halo',style:'font-size:11px'},g);
+    S('circle',{cx,cy,r:11,fill:'transparent'},g);
+    const show=()=>{marks.forEach(mk=>mk.setAttribute('r',5.2));c.setAttribute('r',7.2);dets.innerHTML=`<b>${e.lab}</b> <span class="note">(${Math.floor(e.t)})</span><br>${e.txt}<br><span class="note">Källa: ${e.src.map(s=>`<a href="${U.replace('//','//')+s[1].replace(/^https:\/\//,'')}">${s[0]}</a>`).join('; ')}</span>`;};
+    marks.push(c);
+    g.addEventListener('click',show);g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();show();}});
+    hover(g,()=>`<b>${e.lab}</b><div class="k">${Math.floor(e.t)} · klicka för källa</div>`);
+  });
+}
+function table5(){
+  let h='<thead><tr><th>När</th><th>Spår</th><th>Händelse</th><th style="text-align:left">Källa</th></tr></thead><tbody>';
+  EV.slice().sort((a,b)=>a.t-b.t).forEach(e=>{h+=`<tr><td>${Math.floor(e.t)}</td><td style="text-align:left">${LANES[e.l]}</td><td style="text-align:left"><b>${e.lab}.</b> ${e.txt}</td><td style="text-align:left">${e.src.map(s=>`<a href="https://${s[1].replace(/^https:\/\//,'')}">${s[0]}</a>`).join('<br>')}</td></tr>`;});
+  $('#t5').innerHTML=h+'</tbody>';
+}
+
+/* ---------- CHART 6: funnel ---------- */
+function drawC6(){
+  const host=$('#c6');host.innerHTML='';
+  const w=W(host);const mob=w<520;const h=mob?340:470;const m={l:34,r:mob?8:20,t:10,b:42};const iw=w-m.l-m.r,ih=h-m.t-m.b;
+  const svg=S('svg',{width:w,height:h,viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':'Spridningsdiagram: IMDb-betyg mot antal röster, alla filmer'},host);
+  const x0=Math.log10(25000),x1=Math.log10(3.3e6);const x=n=>m.l+(Math.log10(n)-x0)/(x1-x0)*iw;
+  const y0=2,y1=10;const y=v=>m.t+ih-(v-y0)/(y1-y0)*ih;
+  [2,4,6,8,10].forEach(v=>{S('line',{x1:m.l,x2:w-m.r,y1:y(v),y2:y(v),stroke:v===2?'#c2c2c2':'#e7e7e7'},svg);T(String(v),{x:m.l-6,y:y(v)+4,'text-anchor':'end',class:'t2'},svg);});
+  [[25e3,'25 tn'],[50e3,'50 tn'],[100e3,'100 tn'],[250e3,'250 tn'],[500e3,'500 tn'],[1e6,'1 milj.'],[2e6,'2 milj.']].forEach(([v,l])=>{S('line',{x1:x(v),x2:x(v),y1:m.t,y2:m.t+ih,stroke:'#f0f0f0'},svg);if(!mob||v!==250e3&&v!==50e3&&v!==2e6)T(l,{x:x(v),y:h-m.b+16,'text-anchor':'middle',class:'t2'},svg);});
+  T('Antal röster (log)',{x:m.l+iw/2,y:h-4,'text-anchor':'middle',class:'t2'},svg);
+  T('IMDb-betyg',{x:m.l+2,y:m.t+8,class:'t2'},svg);
+  // band
+  const B=D.bands;const xm=b=>m.l+((b.x0+b.x1)/2-x0)/(x1-x0)*iw;
+  const up=B.map(b=>[xm(b),y(b.p90)]),lo=B.map(b=>[xm(b),y(b.p10)]).reverse();
+  S('path',{d:'M'+up.concat(lo).map(p=>p.join(' ')).join('L')+'Z',fill:'#191919','fill-opacity':.09},svg);
+  // dots as single path
+  let d='';D.funnel.forEach(f=>{d+='M'+x(f[2]).toFixed(1)+' '+y(f[3]).toFixed(1)+'h0';});
+  S('path',{d,stroke:'#8a8a8a','stroke-opacity':.32,'stroke-width':3.2,'stroke-linecap':'round',fill:'none'},svg);
+  S('path',{d:B.map((b,i)=>(i?'L':'M')+xm(b)+' '+y(b.p50)).join(''),fill:'none',stroke:'#191919','stroke-width':2},svg);
+  const bl=B[B.length-3];
+  // HG highlight
+  const hgs=D.funnel.filter(f=>f[0].startsWith('The Hunger Games')&&!/Ballad/.test(f[0]));
+  const lbl=['1','2','3','4'];
+  hgs.sort((a,b)=>a[1]-b[1]).forEach((f,i)=>{
+    S('circle',{cx:x(f[2]),cy:y(f[3]),r:5.5,fill:COL.HG,stroke:'#fff','stroke-width':1.6},svg);
+    T('HG '+(i+1),{x:x(f[2])+(i===3?-8:8),y:y(f[3])+(i===1?-8:i===3?-8:4),'text-anchor':i===3?'end':'start',class:'halo',style:'font-weight:650;font-size:11px'},svg);
+  });
+  // labels for band
+  T('median',{x:xm(B[2])+4,y:y(B[2].p50)-22,class:'halo t2',style:'font-size:11px;fill:#191919'},svg);
+  T('10–90 %',{x:xm(B[8])-4,y:y(B[8].p90)-6,class:'halo t2','text-anchor':'end',style:'font-size:11px'},svg);
+  // hover: nearest
+  const ring=S('circle',{r:6,fill:'none',stroke:'#191919','stroke-width':1.6,opacity:0},svg);
+  const ov=S('rect',{x:m.l,y:m.t,width:iw,height:ih,fill:'transparent',style:'cursor:crosshair'},svg);
+  const move=e=>{const r=svg.getBoundingClientRect();const px=e.clientX-r.left,py=e.clientY-r.top;let best=null,bd=1e9;for(const f of D.funnel){const dx=x(f[2])-px,dy=y(f[3])-py;const dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=f;}}
+    if(best&&bd<22*22){ring.setAttribute('cx',x(best[2]));ring.setAttribute('cy',y(best[3]));ring.setAttribute('opacity',1);tipShow(`<b>${best[0]}</b> (${best[1]})<div>Betyg <b>${fmt(best[3],1)}</b> · <b>${fmt(best[2])}</b> röster</div>`,e.clientX,e.clientY);}else{ring.setAttribute('opacity',0);tipHide();}};
+  ov.addEventListener('pointermove',move);ov.addEventListener('pointerdown',move);ov.addEventListener('pointerleave',()=>{ring.setAttribute('opacity',0);tipHide();});
+}
+function table6(){
+  let h='<thead><tr><th>Röster</th><th>Filmer</th><th>Median betyg</th><th>Standardavvikelse mellan filmer</th></tr></thead><tbody>';
+  D.tab.forEach(r=>{h+=`<tr><td>${r.b}</td><td>${fmt(r.k)}</td><td>${fmt(r.med,1)}</td><td>${fmt(r.sd,2)}</td></tr>`;});
+  $('#t6').innerHTML=h+'</tbody>';
+}
+function hgFunnel(){const B=D.bands;const parts=SER.HG.filter(f=>f.y<=2015).map((f,i)=>{const b=B.find(b=>Math.log10(f.n)>=b.x0&&Math.log10(f.n)<b.x1+1e-9)||B[B.length-1];return `${i+1}: ${fmt(f.w,1)} mot medianen ${fmt(b.p50,1)}`;});return 'Hunger Games-filmerna, betyg mot medianen i sitt röstintervall: film '+parts.join('; film ')+'. De ligger under medianen för sin röstnivå men inom bandet: breda succéer med medelbetyg, inte kritikerfavoriter.';}
+function textFunnel(){
+  const t=D.tab,s=D.stats;
+  $('#funnel-p').innerHTML=`Spridningen mellan filmernas betyg krymper från ${fmt(t[0].sd,2)} betygssteg bland filmer med 25–50 tusen röster till ${fmt(t[t.length-1].sd,2)} bland de med över en miljon, samtidigt som medianen stiger från ${fmt(t[0].med,1)} till ${fmt(t[t.length-1].med,1)}. Rangkorrelationen mellan log(röster) och betyg är ${fmt(s.rho,2)} över hela filen och ${fmt(s.rho_yr_min,2)}–${fmt(s.rho_yr_max,2)} inom enskilda premiärår (${s.ymin}–${s.ymax}, år med fler än 20 filmer).<br><br>Det är urval, inte statistisk konvergens. Ett enskilt betyg är redan stabilt vid 25 000 röster: med en standardavvikelse på cirka 2 betygssteg är standardfelet för en films medelbetyg runt 0,01. Skillnaderna mellan filmer på ett helt betygssteg handlar alltså om att filmerna är olika, inte om att urvalet är litet. Det som krymper spridningen är att filmer som många orkar rösta på är de som många gillar: räckvidd och kvalitet hänger ihop, och ingen av de 82 filmerna med över en miljon röster har lägre betyg än 7,2. ${hgFunnel()}`;
+}
+
+/* ---------- CHART 7: opening weekends ---------- */
+const OPEN=[['The Hunger Games',2012,152.5],['Catching Fire',2013,158.1],['Mockingjay del 1',2014,121.9],['Mockingjay del 2',2015,102.7],['Ballad of Songbirds & Snakes',2023,44.6],['Sunrise on the Reaping',2026,119.3]];
+function drawC7(){
+  const host=$('#c7');host.innerHTML='';
+  const w=W(host);const mob=w<520;const rh=30;const m={l:mob?136:200,r:50,t:4,b:24};const h=m.t+m.b+OPEN.length*rh;const iw=w-m.l-m.r;const x=v=>m.l+v/180*iw;
+  const svg=S('svg',{width:w,height:h,viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':'Öppningshelg i USA per Hunger Games-film'},host);
+  [0,50,100,150].forEach(v=>{S('line',{x1:x(v),x2:x(v),y1:m.t,y2:h-m.b,stroke:v?'#e7e7e7':'#c2c2c2'},svg);T(String(v),{x:x(v),y:h-m.b+16,'text-anchor':'middle',class:'t2'},svg);});
+  OPEN.forEach((f,i)=>{const yy=m.t+i*rh+rh/2;
+    T(`${f[0]} ${f[1]}`,{x:m.l-8,y:yy+4,'text-anchor':'end',style:mob?'font-size:11px':''},svg);
+    const live=i===5;
+    S('rect',{x:m.l,y:yy-10,width:x(f[2])-m.l,height:20,fill:live?'#fff':COL.HG,stroke:live?COL.HG:'none','stroke-width':live?2:0},svg);
+    T(fmt(f[2],1),{x:x(f[2])+6,y:yy+4,style:'font-weight:600'},svg);
+    const hit=S('rect',{x:0,y:yy-rh/2,width:w,height:rh,fill:'transparent'},svg);
+    hover(hit,()=>`<b>${f[0]}</b> (${f[1]})<div>Öppningshelg USA: <b>${fmt(f[2],1)} MUSD</b></div>${live?'<div class="k">pågår, preliminär</div>':''}`);
+  });
+}
+function textBack(){
+  const u=D.series;const bal=u.HG.find(f=>/Ballad/.test(f.t));
+  const up=D.funnel.find(f=>f[0]==='Uglies');
+  $('#back-p').innerHTML=`Svaret är: en serie kom tillbaka, inte en genre. <i>The Ballad of Songbirds and Snakes</i> (bok, maj 2020) sålde över 270 000 exemplar första veckan, och YA-fiktion växte 77,4 procent den veckan (<a href="https://www.publishersweekly.com/pw/print/20200601/83464-print-units-jumped-11-in-mid-may.html">Publishers Weekly</a>). 2022 var ett rekordår för YA i tryck i USA, och 2023 låg försäljningen 56 procent över 2019; Circana tillskriver tillväxten 2021, ett år utan större filmsläpp, TikTok-inlägg och mun-till-mun, och nämner #BookTok-favoriter som filmatiserades 2022–2023 (<a href="https://www.circana.com/post/more-growth-expected-for-the-young-adult-book-market">Circana</a>). Filmen följde i november 2023 med en öppning på 44,6 miljoner dollar, den lägsta i serien, och en världsintäkt på 347,9 miljoner. IMDb-publiken gav den ${fmt(bal.w,1)} med ${fmt(bal.n/1000)} tusen röster, samma betyg som de två sista huvudfilmerna.`;
+  $('#back-p2').innerHTML=`<i>Sunrise on the Reaping</i> är starkare. Boken sålde 1,5 miljoner engelskspråkiga exemplar första veckan, enligt Scholastic dubbelt så mycket som <i>Ballad</i> på hemmamarknaden (<a href="https://www.scholastic.com/newsroom/all-news/press-release/sunrise-on-the-reaping-new-novel-in-the-worldwide-bestselling-hu.html/a%3Db">Scholastic</a>). Filmen öppnade 20 november 2026 med 119,3 miljoner dollar i USA enligt The Numbers, ungefär i nivå med <i>Mockingjay del 1</i>, och Rotten Tomatoes startade på cirka 70 procent (<a href="https://comicbookmovie.com/sci_fi/the-hunger-games-sunrise-on-the-reapings-rotten-tomatoes-score-revealed-let-there-never-be-another-a231052">ComicBookMovie</a>). Efter en vecka är det för tidigt att säga vart den landar, och den saknas i IMDb-filen, så publikbetyget går inte att jämföra.<br><br>Mot vågen-är-tillbaka talar att inga andra dystopiska YA-filmer har följt efter. <i>Chaos Walking</i> (2021) drog in 27,1 miljoner dollar på en budget om 100, och Netflix-filmen <i>Uglies</i> (2024) har ${up?fmt(up[3],1)+' i betyg ('+fmt(up[2]/1000)+' tusen röster)':'lågt betyg'} i filen. Det som kom tillbaka är ett varumärke med en författare som fortfarande skriver, inte ett marknadssegment. Att dra en bredare slutsats av ett enda fall vore att göra om generaliseringen från 2013: ett hit blir en genre.`;
+}
+function textMetod(){
+  $('#metod').innerHTML=`
+  <p><b>Ögonblicksbild.</b> IMDb-datat är hämtat 12 januari 2026. Äldre filmer har haft längre tid på sig att samla röster än yngre, så jämförelser mellan årskullar underskattar nyare filmer. Jämförelser inom en serie (några års mellanrum) påverkas mindre.</p>
+  <p><b>Trunkering vid 25 000 röster.</b> Filen innehåller bara filmer med över 25 000 röster (${fmt(D.stats.N)} filmer). En film som tappat publik under den gränsen finns inte med. Det betyder att Divergent och Maze Runner, som ligger kvar över gränsen, är bättre fall än de verkliga flopparna. Samma tröskel gäller överallt på sidan.</p>
+  <p><b>Urvalet är manuellt.</b> Urvalet av YA-filmatiseringar (${FILMS.length} filmer 2001–2021 plus Ballad 2023) är mitt, gjort från titlar som är kända som bokfilmatiseringar för ungdomar och unga vuxna. Jag har säkert missat några, och gränsdragningen är inte självklar: Harry Potter är en barnbok, <i>Bridge to Terabithia</i> och <i>Narnia</i> har utelämnats. Titlar är matchade exakt mot filen.</p>
+  <p><b>Korrelation är inte orsak.</b> Att röster, betyg och intäkter faller tillsammans visar inte att någon lämnade för att filmerna blev sämre, eller tvärtom. Tidslinjen visar händelser som sammanfaller i tid med vågen. Den visar inte att de orsakade den.</p>
+  <p><b>IMDb:s viktning.</b> Det publicerade betyget är inte aritmetiskt medelvärde av röstfördelningen. IMDb beskriver inte formeln. Jag använder det publicerade (viktade) betyget genomgående och visar aritmetiskt medel bara i tabellen över Hunger Games. Det publicerade betyget har en decimal, så differensen mellan det och medelvärdet innehåller avrundning.</p>
+  <p><b>Genre.</b> Genrer kommer från IMDb:s publika datamängd title.basics, kopplad via IMDb-kod; tre filmer saknar träff. Filmer har flera genrer. Andelar bland filmer med &gt;25&nbsp;000 röster speglar vad publiken röstat på, inte vad som producerats (survivorship).</p>
+  <p><b>Polarisering.</b> Mått: andel röster som är 1 eller 10. Medianfilmen i filen: ${pct(D.stats.polmed)}.</p>
+  <p><b>Olika källor, olika intäkter.</b> The Numbers och Box Office Mojo anger inte alltid samma siffror. Exempel: The Numbers listar <i>Mockingjay del 2</i> med 650,5 miljoner dollar på franchisesidan och 646,2 på distributörslistan för Lionsgate, och <i>Ballad</i> med 347,9 respektive 327,3. Jag använder genomgående The Numbers franchisesidor och filsidor (hämtade i november 2026), och budgetuppgifter är The Numbers. Box Office Mojo anger för vissa filmer andra budgetar.</p>
+  <p><b>Sunrise on the Reaping</b> finns inte i IMDb-filen (släppt efter ögonblicksbilden). Intäktssiffrorna är från den första veckan.</p>
+  <p><b>Vad jag inte hittade.</b> Publicerade Google Trends-siffror för YA-intresset, och en samlad källa på biointäkter för alla Harry Potter-filmerna. De är utelämnade. Påståendet att antalet YA-titlar skulle ha vuxit från 3 000 till 30 000 mellan 1997 och 2020-talet används inte här: det är omstritt, eftersom Bowker ändrade hur titlar kategoriserades.</p>`;
+}
+const SRCS=[
+ ['IMDb, tabell över filmer med över 25 000 röster, ögonblicksbild 12 januari 2026 (egen fil).',null],
+ ['IMDb:s publika datamängder (title.basics: genrer, speltid)','https://developer.imdb.com/non-commercial-datasets/'],
+ ['The Numbers: Hunger Games, franchise','https://www.the-numbers.com/movies/franchise/Hunger-Games'],
+ ['The Numbers: Twilight, franchise','https://www.the-numbers.com/movies/franchise/Twilight'],
+ ['The Numbers: Divergent','https://www.the-numbers.com/movie/Divergent'],
+ ['The Numbers: The Divergent Series: Insurgent','https://www.the-numbers.com/movie/Divergent-Series-Insurgent-The'],
+ ['The Numbers: The Divergent Series: Allegiant','https://www.the-numbers.com/movie/Divergent-Series-Allegiant-The'],
+ ['The Numbers: The Maze Runner','https://www.the-numbers.com/movie/Maze-Runner-The'],
+ ['The Numbers: Maze Runner: The Scorch Trials','https://www.the-numbers.com/movie/Maze-Runner-The-Scorch-Trials'],
+ ['The Numbers: Maze Runner: The Death Cure','https://www.the-numbers.com/movie/Maze-Runner-The-Death-Cure'],
+ ['The Numbers: Eragon','https://www.the-numbers.com/movie/Eragon'],
+ ['The Numbers: The Golden Compass','https://www.the-numbers.com/movie/His-Dark-Materials-The-Golden-Compass'],
+ ['The Numbers: Percy Jackson & the Olympians: The Lightning Thief','https://www.the-numbers.com/movie/Percy-Jackson-and-the-Lightning-Thief'],
+ ['The Numbers: Beautiful Creatures','https://www.the-numbers.com/movie/Beautiful-Creatures-%282012%29'],
+ ['The Numbers: The Mortal Instruments: City of Bones','https://www.the-numbers.com/movie/Mortal-Instruments-City-of-Bones-The'],
+ ["The Numbers: Ender's Game",'https://www.the-numbers.com/movie/Enders-Game'],
+ ['The Numbers: The Fault in Our Stars','https://www.the-numbers.com/movie/Fault-in-Our-Stars-The'],
+ ['The Numbers: The Giver','https://www.the-numbers.com/movie/Giver-The'],
+ ['The Numbers: The 5th Wave','https://www.the-numbers.com/movie/5th-Wave-The'],
+ ['The Numbers: The Darkest Minds','https://www.the-numbers.com/movie/Darkest-Minds-The-%282018%29'],
+ ['The Numbers: Mortal Engines','https://www.the-numbers.com/movie/Mortal-Engines-%282018%29'],
+ ['The Numbers: Chaos Walking','https://www.the-numbers.com/movie/Chaos-Walking'],
+ ['The Numbers: Lionsgate, världsintäkter (distributörslista)','https://m.the-numbers.com/box-office-records/worldwide/all-movies/theatrical-distributors/lionsgate'],
+ ['The Numbers: Sunrise on the Reaping','https://www.the-numbers.com/movie/Hunger-Games-The-Sunrise-on-the-Reaping-%282026%29'],
+ ['Box Office Mojo: Hunger Games, franchise (inhemska intäkter)','https://boxofficemojo.com/franchise/fr239570693'],
+ ['TheWrap: Divergent, Allegiant och dystopiska YA-filmers slut','https://thewrap.com/divergent-allegiant-dystopian-ya-movies-end-of-days'],
+ ['CSMonitor/AAP: barn- och YA-försäljning +13,1 % 2012','https://csmonitor.com/Books/chapter-and-verse/2013/0430/The-Hunger-Games-trilogy-drives-juvenile-fiction-sales-up-13.1-percent-for-2012'],
+ ['CCBC-Net (Nielsen): YA-köpare 18+','https://labweb.education.wisc.edu/ccbc-net/2014-02/19172.html'],
+ ['Publishers Weekly: Ballad-bokens första vecka','https://www.publishersweekly.com/pw/print/20200601/83464-print-units-jumped-11-in-mid-may.html'],
+ ['Circana: YA-marknaden','https://www.circana.com/post/more-growth-expected-for-the-young-adult-book-market'],
+ ['Scholastic: Sunrise on the Reaping, pressmeddelande','https://www.scholastic.com/newsroom/all-news/press-release/sunrise-on-the-reaping-new-novel-in-the-worldwide-bestselling-hu.html/a%3Db'],
+ ['Publishers Weekly: Sunrise on the Reaping','https://www.publishersweekly.com/pw/by-topic/childens/childrens-book-news/article/97423-suzanne-collins-has-another-hit-with-sunrise-on-the-reaping.html'],
+ ['ComicBookMovie: Rotten Tomatoes-start för Sunrise','https://comicbookmovie.com/sci_fi/the-hunger-games-sunrise-on-the-reapings-rotten-tomatoes-score-revealed-let-there-never-be-another-a231052'],
+ ['FRED/OECD: ungdomsarbetslöshet 15–24 år, OECD totalt','https://fred.stlouisfed.org/data/LRUN24TTO1A156S'],
+ ['OECD: Rising youth unemployment during the crisis','https://oecd.org/en/publications/rising-youth-unemployment-during-the-crisis_5kmh79zb2mmv-en'],
+ ['Britannica: bankruptcy of Lehman Brothers','https://www.britannica.com/print/article/2208103'],
+ ['Britannica: Arab Spring','https://kids.britannica.com/students/article/Arab-Spring/570981'],
+ ['Britannica: Occupy Wall Street','https://www.britannica.com/topic/Occupy-Wall-Street'],
+ ['Wikipedia: The Hunger Games (novel), utgivningsdatum','https://en.wikipedia.org/wiki/The_Hunger_Games_(novel)'],
+ ['NPR: The Thai protest that’s straight from The Hunger Games (2014)','https://www.npr.org/sections/parallels/2014/06/04/318762362/the-thai-protest-thats-straight-from-the-hunger-games'],
+ ['UPI: Hunger Games-hälsning, arresteringar i Khon Kaen (2014)','https://www.upi.com/Top_News/World-News/2014/11/20/Hunger-Games-screenings-nixed-in-Bangkok-as-pro-Deomocracy-groups-use-salute-from-film/3171416492217/'],
+ ['AP via Fox News: tre gripna i Bangkok','https://foxnews.com/world/thai-police-arrest-three-students-for-using-banned-hunger-games-gesture'],
+ ['Business Insider via Yahoo: Myanmar och trefingerhälsningen (2021)','https://ca.news.yahoo.com/protesters-myanmar-using-three-finger-105007298.html'],
+ ['NPR: What terrifies teens in today’s YA novels? The economy (2013)','https://www.npr.org/2013/09/30/226472708/whats-terrifying-teens-in-todays-ya-novels-the-economy'],
+ ['NPR: More girls target archery, inspired by The Hunger Games (2013)','https://www.npr.org/2013/11/27/247379498/more-girls-target-archery-inspired-by-the-hunger-games'],
+ ['Las Vegas Review-Journal: USA Archery-medlemskap +105 %','https://www.reviewjournal.com/sports/sports-columns/in-the-outdoors/youth-feed-hunting-hunger-with-archery'],
+ ['Flynn & Hardstaff: "Trust Me": Volatile Markets in Twilight and The Hunger Games (Project MUSE)','https://muse.jhu.edu/article/723505/pdf'],
+ ['Connors & Shipman: dystopisk YA och ekonomi, ALAN Review v45n3','https://scholar.lib.vt.edu/ejournals/ALAN/v45n3/pdf/connors.pdf']
+];
+function srcs(){$('#srcs').innerHTML=SRCS.map(s=>`<li>${s[1]?`<a href="${s[1]}">${s[0]}</a>`:s[0]}</li>`).join('');}
+
+
+/* ---------- genre ---------- */
+const GSV={'Romance':'Romantik','Horror':'Skräck','Sci-Fi':'Science fiction','Fantasy':'Fantasy','Drama':'Drama','Documentary':'Dokumentär','Western':'Western','War':'Krig','History':'Historia','Biography':'Biografi','Animation':'Animation','Musical':'Musikal','Sport':'Sport','Music':'Musik','Crime':'Kriminal','Adventure':'Äventyr','Thriller':'Thriller','Mystery':'Mysterium','Comedy':'Komedi','Action':'Action','Family':'Familj'};
+function drawC8(){
+  const host=$('#c8');host.innerHTML='';const G=D.genre;
+  const Wh=W(host);const cols=Wh>700?4:2;host.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;const cw=Math.floor((Wh-(cols-1)*16)/cols);
+  ['Romance','Horror','Sci-Fi','Fantasy'].forEach(g=>{
+    const cell=document.createElement('div');cell.className='cell';host.appendChild(cell);
+    cell.innerHTML=`<h4>${GSV[g]}</h4>`;
+    const w=cw,h=120,m={l:24,r:4,t:8,b:18};const iw=w-m.l-m.r,ih=h-m.t-m.b;const mx=25;
+    const svg=S('svg',{width:w,height:h,viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':`Andel ${GSV[g]}-filmer per år`},cell);
+    const x=i=>m.l+i/(G.yrs.length-1)*iw,y=v=>m.t+ih-v/mx*ih;
+    const i0=G.yrs.indexOf(2012),i1=G.yrs.indexOf(2015);
+    S('rect',{x:x(i0),y:m.t,width:x(i1)-x(i0),height:ih,fill:'#f47230','fill-opacity':.14},svg);
+    [0,10,20].forEach(v=>{S('line',{x1:m.l,x2:w-m.r,y1:y(v),y2:y(v),stroke:v?'#e7e7e7':'#c2c2c2'},svg);T(String(v),{x:m.l-4,y:y(v)+4,'text-anchor':'end',class:'t2',style:'font-size:10px'},svg);});
+    [2005,2010,2015,2020].forEach(yr=>T(String(yr),{x:x(G.yrs.indexOf(yr)),y:h-4,'text-anchor':'middle',class:'t2',style:'font-size:10px'},svg));
+    const v=G.share[g];
+    S('path',{d:v.map((q,i)=>(i?'L':'M')+x(i)+' '+y(q)).join(''),fill:'none',stroke:'#191919','stroke-width':2,'stroke-linejoin':'round'},svg);
+    v.forEach((q,i)=>{const c=S('circle',{cx:x(i),cy:y(q),r:2.6,fill:'#191919'},svg);const hit=S('circle',{cx:x(i),cy:y(q),r:9,fill:'transparent'},svg);hover(hit,()=>`<b>${GSV[g]}, ${G.yrs[i]}</b><div><b>${fmt(q,1)} %</b> av ${G.cnt[i]} filmer</div>`);});
+  });
+}
+function textGen(){
+  const G=D.genre,sh=G.share,ix=y=>G.yrs.indexOf(y);
+  const sc=sh['Sci-Fi'].slice(ix(2010),ix(2016)+1);
+  $('#gen-p').innerHTML=`Det som syns är andra rörelser. Romantikens andel föll från ${fmt(sh.Romance[ix(2010)],1)} procent av filmerna 2010 till ${fmt(sh.Romance[ix(2020)],1)} 2020. Skräck gick från runt 10–13 procent 2010–2015 till 14–20 efter 2016. Science fiction svänger mellan ${fmt(Math.min(...sc),1)} och ${fmt(Math.max(...sc),1)} procent under 2010–2016 utan tydlig topp, och fantasy är lika brusig. Två eller tre dystopier per år får inte plats i en andel av 200 filmer.<br><br>Rangordningen nedan är mer användbar för att förstå varför YA-filmerna hamnade där de hamnade. Science fiction och fantasy ligger i den lägre halvan på betyg (6,4 i snitt för båda), äventyr och science fiction har högst median i antal röster (114 respektive 111 tusen). Det är storfilmsgenrer: många ser dem, förhållandevis få sätter höga betyg. YA-dystopierna passar in i det mönstret. De första Hunger Games-filmerna var dessutom mer polariserande än science fiction som helhet (0,14 och 0,15 mot 0,12; se nästa avsnitt).`;
+}
+function drawC9(){
+  const host=$('#c9');host.innerHTML='';const R=D.genre.rank;
+  const w=W(host);const mob=w<560;const rh=22;const m={l:mob?92:112,r:mob?78:200,t:22,b:22};const h=m.t+m.b+R.length*rh;
+  const iw=w-m.l-m.r;const x=v=>m.l+(v-6)/(8-6)*iw;
+  const svg=S('svg',{width:w,height:h,viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':'Genrer rangordnade efter medelbetyg'},host);
+  [6,6.5,7,7.5,8].forEach(v=>{S('line',{x1:x(v),x2:x(v),y1:m.t,y2:h-m.b,stroke:'#e7e7e7'},svg);T(fmt(v,1),{x:x(v),y:h-6,'text-anchor':'middle',class:'t2'},svg);});
+  T('Medelbetyg',{x:m.l,y:12,class:'t2'},svg);
+  const cx1=w-m.r+(mob?10:20),cx2=w-(mob?4:26);
+  if(!mob){T('Medianröster (tn)',{x:cx1+30,y:12,'text-anchor':'end',class:'t2'},svg);}
+  T('Polar.',{x:cx2,y:12,'text-anchor':'end',class:'t2'},svg);
+  R.forEach((r,i)=>{const yy=m.t+i*rh+rh/2;
+    T(GSV[r.g]||r.g,{x:m.l-8,y:yy+4,'text-anchor':'end'},svg);
+    S('line',{x1:x(6),x2:x(r.w),y1:yy,y2:yy,stroke:'#c2c2c2','stroke-width':1.5},svg);
+    S('circle',{cx:x(r.w),cy:yy,r:5,fill:'#191919'},svg);
+    T(fmt(r.w,2),{x:x(r.w)+9,y:yy+4,class:'halo'},svg);
+    if(!mob)T(fmt(r.med),{x:cx1+30,y:yy+4,'text-anchor':'end'},svg);
+    T(fmt(r.pol,2),{x:cx2,y:yy+4,'text-anchor':'end'},svg);
+    const hit=S('rect',{x:0,y:yy-rh/2,width:w,height:rh,fill:'transparent'},svg);
+    hover(hit,()=>`<b>${GSV[r.g]||r.g}</b> (${fmt(r.k)} filmer)<div>Medelbetyg <b>${fmt(r.w,2)}</b></div><div>Medianröster ${fmt(r.med)} tn · polarisering ${fmt(r.pol,3)}</div>`);
+  });
+}
+
+/* ---------- boot ---------- */
+function drawAll(){drawC1();drawC2();drawSM();drawC3b();drawC4();drawC5();drawC6();drawC7();drawC8();drawC9();setStep(step1);}
+intro2();legend2();table1();table4();table5();table6();textFunnel();textGen();textBack();textMetod();srcs();
+drawAll();
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawAll,160);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{});
+})();
+</script>
+</body>
+</html>
