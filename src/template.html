@@ -14,12 +14,8 @@
   --ink3:#8a8a8a;
   --grid:#e7e7e7;
   --axis:#c2c2c2;
-  --hp:#4d4d4d;     /* Harry Potter: kontrollgrupp, neutral */
   --hg:#f47230;     /* Hunger Games */
   --dv:#257de0;     /* Divergent */
-  --tw:#00b894;     /* Twilight */
-  --mr:#ee7fac;     /* Maze Runner */
-  --oth:#c2c2c2;    /* övriga YA-filmer */
   --serif: "Source Serif 4","Charter","Bitstream Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"DejaVu Serif",serif;
   --sans: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
@@ -40,7 +36,6 @@ h3{font-size:1.2rem;letter-spacing:-.005em;margin:1.6em 0 .4em}
 .deck{font-family:var(--sans);font-size:.92rem;line-height:1.5;color:var(--ink2);max-width:40em}
 section{padding:6.5rem 0 0}
 header.top{padding:4.5rem 0 1rem}
-.num{font-feature-settings:"tnum" 1,"lnum" 1}
 small,.note{font-family:var(--sans);font-size:.8rem;line-height:1.45;color:var(--ink2)}
 .src{font-family:var(--sans);font-size:.76rem;line-height:1.45;color:var(--ink2);margin:.6rem 0 0;max-width:62em}
 .src a{color:var(--ink2);text-decoration-color:var(--axis);text-decoration-thickness:1px}
@@ -107,11 +102,6 @@ th{font-weight:600;color:var(--ink2);border-bottom-color:var(--axis)}
 @media (max-width:860px){.hint{display:block}}
 .detail{font-family:var(--sans);font-size:.88rem;line-height:1.5;border-top:2px solid var(--ink);padding:.7rem 0 .2rem;min-height:5.6em;max-width:48em}
 .detail b{font-weight:650}
-.hyp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.6rem 2rem;margin-top:1.6rem}
-.hyp div{border-top:1px solid var(--ink);padding-top:.5rem}
-.hyp h3{margin:.1em 0 .3em;font-size:1.05rem}
-.hyp p{font-size:.9rem;line-height:1.5;margin:0 0 .5em}
-.hyp .lab{font-family:var(--sans);font-size:.74rem;color:var(--ink2)}
 .sources{font-family:var(--sans);font-size:.82rem;line-height:1.5;columns:2 24em;column-gap:2.4rem;padding-left:1.1rem}
 .sources li{margin:0 0 .45rem;break-inside:avoid}
 .sources a{word-break:break-word}
@@ -166,6 +156,7 @@ footer{padding:5rem 0 4rem}
 </header>
 
 <main class="wrap">
+<p class="note" id="laddar">Laddar data …</p>
 
 <section id="vagen">
   <h2 id="wave-h">Toppen kom 2014. Två år senare var den borta.</h2>
@@ -304,10 +295,10 @@ footer{padding:5rem 0 4rem}
 </main>
 
 <script>
-const D = /*DATA*/;
+const INLINE=/*DATA*/;
 </script>
 <script>
-(function(){
+function init(D){
 'use strict';
 const NS='http://www.w3.org/2000/svg';
 const $=(s,r=document)=>r.querySelector(s);
@@ -326,7 +317,6 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('svg'))tipHide(
 function hover(el,fn){el.addEventListener('pointerenter',e=>tipShow(fn(),e.clientX,e.clientY));el.addEventListener('pointermove',e=>tipShow(fn(),e.clientX,e.clientY));el.addEventListener('pointerleave',tipHide);el.addEventListener('pointerdown',e=>tipShow(fn(),e.clientX,e.clientY));}
 const sw=(c)=>`<i style="background:${c}"></i>`;
 function legend(el,items){el.innerHTML=items.map(k=>`<span>${sw(COL[k])}${NAME[k]}</span>`).join('');}
-function niceTicks(max,n){const step=[1,2,2.5,5,10].map(m=>m*Math.pow(10,Math.floor(Math.log10(max/n)))).find(s=>max/s<=n+.01)||max/n;const t=[];for(let v=0;v<=max+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
 const W=el=>Math.max(300,Math.floor(el.getBoundingClientRect().width||el.parentNode.getBoundingClientRect().width||600));
 
 /* ---------- CHART 1: index per part ---------- */
@@ -355,13 +345,11 @@ function drawC1(){
     const e=pts[pts.length-1];labels.push({k,x:x(e.part),y:y(e.i),v:e.i});
   });
   // label placement: right of the line end, in a column at x of the group's max end; resolve collisions
-  const colX=Math.max(...labels.map(l=>l.x));
   labels.sort((a,b)=>a.y-b.y);
   const pos=labels.map(l=>({...l,ly:l.y}));
   for(let i=1;i<pos.length;i++){if(pos[i].ly-pos[i-1].ly<15)pos[i].ly=pos[i-1].ly+15;}
   pos.forEach(l=>{
     const g=gs[l.k];
-    const lx=Math.max(l.x,colX-(l.k==='HP'||l.k==='TW'?0:0))+12;
     const lxx=l.k==='HP'?l.x+12:Math.max(l.x+12,x(5)+12);
     if(Math.abs(l.ly-l.y)>2||lxx-l.x>20)S('line',{x1:l.x+6,y1:l.y,x2:lxx-3,y2:l.ly,stroke:COL[l.k],'stroke-width':1,opacity:.7},g);
     T(`${SNAME[l.k]} ${fmt(l.v)}`,{x:lxx,y:l.ly+4,class:'halo',style:'font-weight:600'},g);
@@ -443,8 +431,7 @@ function drawC2(){
   const i16=YEARS.indexOf(2016),cx16=m.l+bw*i16+bw/2;
   const ytxt=y(YSUM[2016])-(mob?44:46);
   S('line',{x1:cx16,x2:cx16,y1:y(YSUM[2016])-4,y2:ytxt+6,stroke:'#191919','stroke-width':1},svg);
-  const l1=T(`2016: ${fmt(YSUM[2016]/1e6,2)}`,{x:cx16-4,y:ytxt,'text-anchor':'start',style:'font-weight:650'},svg);
-  const i14=YEARS.indexOf(2012);
+  T(`2016: ${fmt(YSUM[2016]/1e6,2)}`,{x:cx16-4,y:ytxt,'text-anchor':'start',style:'font-weight:650'},svg);
 }
 function legend2(){legend($('#leg2'),['HP','TW','HG','DV','MR','OTH']);}
 
@@ -455,7 +442,6 @@ const GROSS={ // världsintäkt, MUSD, The Numbers
   DV:[276.0,295.1,172.3],
   MR:[348.3,310.6,265.9]
 };
-const GROSS_NOTE={HG:'Sunrise on the Reaping: pågår, 279,9 MUSD världen t.o.m. 27 nov 2026'};
 function drawSM(){
   const host=$('#c3');host.innerHTML='';
   const hdr=['Serie','Röster (tusental, skala 0–1 100)','Betyg (IMDb, viktat, skala 4–9)','Världsintäkt (MUSD, skala 0–900)'];
@@ -635,7 +621,6 @@ function drawC5(){
   });
   const leaders=S('g',{},svg);
   const dets=$('#detail');
-  let sel=null;
   const marks=[];
   placed.forEach((e,i)=>{
     const L=lanesY[e.l];const cx=x(e.t),cy=L.y+12;const col=e.l===0?'#191919':(e.l===1?'#5c5c5c':'#f47230');
@@ -675,10 +660,8 @@ function drawC6(){
   let d='';D.funnel.forEach(f=>{d+='M'+x(f[2]).toFixed(1)+' '+y(f[3]).toFixed(1)+'h0';});
   S('path',{d,stroke:'#8a8a8a','stroke-opacity':.32,'stroke-width':3.2,'stroke-linecap':'round',fill:'none'},svg);
   S('path',{d:B.map((b,i)=>(i?'L':'M')+xm(b)+' '+y(b.p50)).join(''),fill:'none',stroke:'#191919','stroke-width':2},svg);
-  const bl=B[B.length-3];
   // HG highlight
   const hgs=D.funnel.filter(f=>f[0].startsWith('The Hunger Games')&&!/Ballad/.test(f[0]));
-  const lbl=['1','2','3','4'];
   hgs.sort((a,b)=>a[1]-b[1]).forEach((f,i)=>{
     S('circle',{cx:x(f[2]),cy:y(f[3]),r:5.5,fill:COL.HG,stroke:'#fff','stroke-width':1.6},svg);
     T('HG '+(i+1),{x:x(f[2])+(i===3?-8:8),y:y(f[3])+(i===1?-8:i===3?-8:4),'text-anchor':i===3?'end':'start',class:'halo',style:'font-weight:650;font-size:11px'},svg);
@@ -844,8 +827,10 @@ function drawAll(){drawC1();drawC2();drawSM();drawC3b();drawC4();drawC5();drawC6
 intro2();legend2();table1();table4();table5();table6();textFunnel();textGen();textBack();textMetod();srcs();
 drawAll();
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawAll,160);});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{});
-})();
+}
+const laddar=document.getElementById('laddar');
+const hamta=INLINE?Promise.resolve(INLINE):fetch('ya-data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();});
+hamta.then(D=>{laddar.remove();init(D);},()=>{laddar.textContent='Kunde inte hämta ya-data.json. Öppna sidan via en webbserver (python -m http.server) eller använd den inbäddade versionen.';});
 </script>
 </body>
 </html>

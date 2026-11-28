@@ -31,14 +31,22 @@ Alla siffror är beräknade från IMDb-filen eller hämtade från en länkad kä
 ```bash
 pip install pandas scipy
 cd src
-python prepare.py      # data/*.txt + data/*.tsv -> data/dfg.pkl
-python gen_data.py     # genrestatistik -> genre.json
-python build_data.py   # all diagramdata -> data.json
-python build.py        # template.html + data.json -> ../index.html
-python verify.py       # räknar om sidans IMDb-siffror från filen (kräver playwright)
+python build.py            # rådata i data/ -> ../ya-data.json + ../index.html
+python build.py --inline   # som ovan, men JSON bäddas in i index.html (en enskild fil)
+python verify.py           # räknar om sidans IMDb-siffror från rådata (kräver playwright)
 ```
 
-`index.html` är en självständig fil: vanilla JavaScript och inline SVG, inga externa beroenden.
+`src/build.py` läser rådatan, räknar fram all diagramdata och skriver `ya-data.json` i repots rot. `src/template.html` är sidans mall.
+
+Utan `--inline` hämtar `index.html` datan med `fetch('ya-data.json')`, så sidan måste öppnas via en webbserver, även lokalt:
+
+```bash
+python -m http.server   # i repots rot, öppna sedan http://localhost:8000/
+```
+
+Med `--inline` fungerar `index.html` även som fil (file://). Det som publiceras på GitHub Pages är bygget utan `--inline` (index.html + ya-data.json).
+
+Sidan är vanilla JavaScript och inline SVG, inga externa beroenden.
 
 ## Licens
 

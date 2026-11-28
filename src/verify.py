@@ -1,8 +1,9 @@
-import pandas as pd, numpy as np, re
-from scipy.stats import spearmanr
+"""Räknar om sidans IMDb-siffror direkt från rådata och kontrollerar den renderade sidan (Playwright)."""
+import json, pathlib, sys, tempfile, numpy as np
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # så att build hittas även med python -I
 from playwright.sync_api import sync_playwright
-df=pd.read_pickle('../data/dfg.pkl')
-df['pol']=(df.r1+df.r10)/df.n
+from build import ladda, html, ROT
+df=ladda()
 def g(t,y=None):
     m=df[df.title==t]; 
     if y: m=m[m.year==y]
@@ -33,14 +34,14 @@ e=df[df.genres.notna()].assign(gn=lambda d:d.genres.str.split(',')).explode('gn'
 print('SciFi pol',e[e.gn=='Sci-Fi'].pol.mean())
 # se
 print('median se 25-50k',(df[(df.n<50000)].sd/np.sqrt(df[(df.n<50000)].n)).median())
-# YA wave recompute: parse DOM numbers
+# YA wave recompute: parse DOM numbers (inbäddad kopia av sidan så att file:// fungerar)
+sida=pathlib.Path(tempfile.mkdtemp())/'index.html'; sida.write_text(html((ROT/'ya-data.json').read_text(encoding='utf-8'),True),encoding='utf-8')
 with sync_playwright() as p:
-    br=p.chromium.launch(); pg=br.new_page(); pg.goto((__import__('pathlib').Path('../index.html').resolve().as_uri())); pg.wait_for_timeout(500)
+    br=p.chromium.launch(); pg=br.new_page(); pg.goto(sida.as_uri()); pg.wait_for_timeout(500)
     print(pg.inner_text('#wave-p')); print(pg.inner_text('#gen-p')); print(pg.inner_text('#funnel-p')[:420])
     br.close()
 # wave independent
-import json
-D=json.load(open('data.json'))
+D=json.load(open(ROT/'ya-data.json'))
 from collections import defaultdict
 ys=defaultdict(lambda:[0,0])
 titles=[(f['t'],f['y']) for k,L in D['series'].items() for f in L if f['y']<=2021]+[(f['t'],f['y']) for f in D['oth'] if f['y']<=2021]
